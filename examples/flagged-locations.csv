@@ -1,0 +1,6 @@
+location_id,latitude,longitude,name,firm
+A,14.5995,120.9842,Duplicate ID,Example
+A,14.6098,121.0073,Duplicate ID,Example
+C,95,121.0425,Invalid latitude,Example
+D,14.5764,181,Invalid longitude,Example
+E,14.5547,121.0244,Valid location,Example
