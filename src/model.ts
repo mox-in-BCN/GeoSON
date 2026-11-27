@@ -1,4 +1,6 @@
 import Papa from 'papaparse';
+import sampleLocationsCsv from '../examples/locations.csv?raw';
+export { sampleLocationsCsv };
 
 export type Row = {location_id:string; latitude:string; longitude:string; name:string; firm:string; excluded?:boolean};
 export type Location = {location_id:string; latitude:number; longitude:number; name:string; firm:string};
@@ -10,14 +12,8 @@ export type Geo = {type:'FeatureCollection'; features:any[]; metadata:Record<str
 export type Config = {mock:boolean; source:string; modes:string[]};
 
 export const colors = ['#18877b','#d89145','#7d80b9','#c96f69','#428eb0','#839452'];
-export const demo:Row[] = [
- ['A','14.5995','120.9842','Binondo','Northstar'],
- ['B','14.6098','121.0073','Santa Mesa','Northstar'],
- ['C','14.6215','121.0425','New Manila','Meridian'],
- ['D','14.5764','121.0468','Mandaluyong','Meridian'],
- ['E','14.5547','121.0244','Makati','Northstar'],
- ['F','14.661','121.083','Marikina','Independent'],
-].map(([location_id,latitude,longitude,name,firm])=>({location_id,latitude,longitude,name,firm}));
+// One canonical sample file powers both the import download and the initial map.
+export const demo:Row[] = parseLocations(sampleLocationsCsv);
 
 export function issues(rows:Row[],row:Row):string[] {
  const errors:string[]=[];

@@ -1,7 +1,53 @@
 location_id,latitude,longitude,name,firm
-A,14.5995,120.9842,Binondo,Northstar
-B,14.6098,121.0073,Santa Mesa,Northstar
-C,14.6215,121.0425,New Manila,Meridian
-D,14.5764,121.0468,Mandaluyong,Meridian
-E,14.5547,121.0244,Makati,Northstar
-F,14.661,121.083,Marikina,Independent
+SM01,14.535182,120.981599,SM Mall of Asia,SM
+SM02,14.584728,121.056883,SM Megamall,SM
+SM03,14.657093,121.031318,SM City North EDSA,SM
+SM04,14.733493,121.058394,SM City Fairview,SM
+SM05,14.432499,121.010075,SM Southmall,SM
+SM06,14.589783,120.983142,SM City Manila,SM
+SM07,14.618223,120.985883,SM City San Lazaro,SM
+SM08,14.604125,121.018852,SM City Sta. Mesa,SM
+SM09,14.625868,121.084056,SM City Marikina,SM
+SM10,14.486400,121.042492,SM City Bicutan,SM
+SM11,14.483057,120.993752,SM City Sucat,SM
+SM12,14.685711,120.977101,SM City Valenzuela,SM
+SM13,14.708018,121.037339,SM City Novaliches,SM
+SM14,14.654967,120.984745,SM City Grand Central,SM
+SM15,14.545639,121.053401,SM Aura,SM
+SM16,14.587586,121.104946,SM City East Ortigas,SM
+SM17,14.751828,121.020314,SM City Caloocan,SM
+SM18,14.457327,121.033182,SM City BF Parañaque,SM
+SM19,14.585075,121.059138,The Podium,SM
+AY01,14.551233,121.025321,Glorietta,Ayala
+AY02,14.552999,121.021400,Greenbelt,Ayala
+AY03,14.652691,121.033456,TriNoma,Ayala
+AY04,14.549289,121.055997,Market! Market!,Ayala
+AY05,14.523400,120.988084,Ayala Malls Manila Bay,Ayala
+AY06,14.650596,121.075408,U.P. Town Center,Ayala
+AY07,14.651768,121.035793,Ayala Malls Vertis North,Ayala
+AY08,14.619780,121.094031,Ayala Malls Feliz,Ayala
+AY09,14.736486,121.060028,Fairview Terraces,Ayala
+AY10,14.655113,121.000671,Ayala Malls Cloverleaf,Ayala
+AY11,14.575209,121.019945,Ayala Malls Circuit,Ayala
+RB01,14.591164,121.059596,Robinsons Galleria,Robinsons
+RB02,14.576442,120.983794,Robinsons Manila,Robinsons
+RB03,14.614568,121.038052,Robinsons Magnolia,Robinsons
+RB04,14.619459,121.100020,Robinsons Metro East,Robinsons
+RB05,14.735632,121.055950,Robinsons Novaliches,Robinsons
+RB06,14.592924,121.081008,Opus Mall,Robinsons
+OT01,14.416728,121.040779,Festival Mall,Filinvest
+OT02,14.423668,121.029718,Alabang Town Center,Rockwell
+OT03,14.564981,121.036513,Power Plant Mall,Rockwell
+OT04,14.581431,121.055145,Shangri-La Plaza,Shang Properties
+OT05,14.601738,121.049920,Greenhills Mall complex,Ortigas
+OT06,14.576241,121.062944,Estancia Mall,Ortigas
+OT07,14.621703,121.053086,Gateway Mall complex,Araneta
+OT08,14.619698,121.056680,Ali Mall,Araneta
+OT09,14.620223,121.051723,Farmers Plaza,Araneta
+OT10,14.610236,121.079816,Eastwood Mall,Megaworld
+OT11,14.533743,121.051685,Venice Grand Canal Mall,Megaworld
+OT12,14.556315,121.054407,Uptown Mall,Megaworld
+OT13,14.603103,120.973468,Lucky Chinatown Mall,Megaworld
+OT14,14.518876,121.019915,Newport Mall,Travellers
+OT15,14.633796,121.019378,Fisher Mall Quezon Avenue,Mallers Investment
+OT16,14.678206,121.085557,Ever Gotesco Commonwealth,Ever Gotesco

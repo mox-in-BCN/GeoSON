@@ -4,7 +4,7 @@ Geospatial Exploration of Scope, Overlap, and Networks.
 
 This repository contains **GeoStudy**, a local browser app for PCC economists exploring candidate geographic markets from location coordinates and directed road travel times. It uses **React + TypeScript + Leaflet** for the interface and **Python + FastAPI** for analysis.
 
-This source was reconstructed from the original GeoStudy conversation after its temporary workspace files became unavailable. It preserves the requested local MVP workflow and includes repeatable verification. Demo data, times and catchment shapes are synthetic; no real case coordinates are included.
+This source was reconstructed from the original GeoStudy conversation after its temporary workspace files became unavailable. It preserves the requested local MVP workflow and includes repeatable verification. The default sample contains real major Metro Manila malls with approximate public-map coordinates. Demo travel times and catchment shapes remain synthetic; no case coordinates are included.
 
 ## Open in VS Code
 
@@ -61,15 +61,27 @@ Use **Data & validation** to upload a CSV, paste coordinates, edit rows or add l
 
 ```csv
 location_id,latitude,longitude,name,firm
-A,14.5995,120.9842,Binondo,Northstar
-B,14.6098,121.0073,Santa Mesa,Northstar
+SM01,14.535182,120.981599,SM Mall of Asia,SM
+SM02,14.584728,121.056883,SM Megamall,SM
 ```
 
 `location_id`, `latitude`, `longitude` are required. Optional aliases: `location_name` for `name`; `group` or `group_label` for `firm`. Location header names are trimmed and normalized to lower case. You can also paste `latitude,longitude` on each line; numeric IDs are generated.
 
-Latitude must be within ±90 and longitude within ±180. Duplicate IDs flag every included row with that ID. Correct cells or uncheck rows to exclude them. Only valid included locations appear on the map. The map fits the included locations, and marker popups show names, coordinates and groups. Check locations in the left list to select catchment origins/destinations; **all** valid included locations participate in clustering.
+Latitude must be within ±90 and longitude within ±180. Duplicate IDs flag every included row with that ID. Correct cells or uncheck rows to exclude them. Only valid included locations appear on the map. The map fits the included locations, and marker popups show names, coordinates and groups. For more than 12 locations, names appear on hover to keep the map readable. Check locations in the left list to select catchment origins/destinations; **all** valid included locations participate in clustering.
 
 The MVP supports 300 locations and file uploads up to 5 MB. Changing locations clears travel times and catchments to avoid reusing stale results.
+
+### Major mall sample
+
+The app opens with **52 major Metro Manila malls**: 19 SM, 11 Ayala, 6 Robinsons, and 16 from other operators, including Rockwell, Filinvest, Shang Properties, Ortigas, Araneta and Megaworld. **Reset demo** restores this list. In **Data & validation**, **Download mall sample CSV** downloads the same canonical file used by the app: [examples/locations.csv](examples/locations.csv).
+
+This is a curated sample of full-size shopping malls and major destination malls, not an exhaustive census or a formal floor-area classification. Small commercial strips, retail podiums, SM Centers, standalone supermarkets and minor community centers are excluded. The geography is NCR, not the wider Manila catchment: malls in Cainta, Taytay, Antipolo, Bacoor, San Pedro and Marilao are excluded. Mall wings/extensions are represented once within their named complex (for example, Gateway 1/2 and SM North EDSA). Separately named malls such as Gateway, Ali Mall and Farmers Plaza retain separate records.
+
+[examples/locations-sources.csv](examples/locations-sources.csv) records each mall's city, operator reference, coordinate source and review date (27 November 2026). Coordinates are approximate public-map mall/complex points, not surveyed driveways or confirmed routing entrances. Most derive from OpenStreetMap features via Nominatim; Circuit uses a linked public coordinate listing. © OpenStreetMap contributors, [ODbL](https://www.openstreetmap.org/copyright). These source lookups were performed while preparing the sample; the app makes no public geocoding requests at runtime.
+
+The `firm` column is a convenient mall operator/group label, not a conclusion about ultimate ownership or control. Alabang Town Center is labeled **Rockwell**, following its [December 2025 acquisition](https://e-rockwell.com/wp-content/uploads/2026/01/Rockwell-Land-Corporation_Current-Report-SEC-Form-17-C-22-December-2025-Copy.pdf), rather than its former Ayala affiliation. Newport is labeled Travellers. Confirm ownership for the date of a particular case.
+
+[examples/travel-times.csv](examples/travel-times.csv) contains all 2,652 directed nonself pairs for these mall IDs. These times are **synthetic**, generated by the local distance-based mock engine; they are not observed driving times. Regenerate them with `python scripts/generate_sample_travel_times.py` (with `ROUTING_URL` unset). Use the paired edge-case files described below to reproduce missing/asymmetric/chain examples.
 
 ### Travel times and clusters
 
@@ -77,8 +89,8 @@ Choose a travel mode, then **Generate travel times** using the configured routin
 
 ```csv
 origin_id,destination_id,travel_time_minutes
-A,B,12
-B,A,14
+SM01,SM02,35
+SM02,SM01,38
 ```
 
 Select the table's travel mode before import. Each direction needs its own record. Empty or absent values are **unknown**, not zero. Negative/nonnumeric times, unknown IDs and duplicate directed pairs are rejected. Changing travel mode clears the old matrix.
@@ -87,7 +99,7 @@ The grouping rule is shown beside **Candidate geographic clusters**: link two lo
 
 Click a cluster card to inspect its members, connecting links and nonlinked member pairs. **Intermediate links** flags a group connected through other members when some pairs exceed the threshold or have unknown times. **Data checks** lists missing directions and asymmetric threshold crossings.
 
-The demo fixture at 20 minutes produces three groups: A–B–C, D–E, and isolated F. A–B takes 12/14 minutes; B–C takes 16/18; A–C takes 31/34. This chain is flagged. C–D takes 17/26 and does not link at 20 minutes. E–F is unknown in both directions. At 10 minutes the demo splits into six components; at 30 it merges into two.
+The separate synthetic edge-case fixture (`examples/locations-edge-cases.csv` with `examples/travel-times-edge-cases.csv`) at 20 minutes produces three groups: A–B–C, D–E, and isolated F. A–B takes 12/14 minutes; B–C takes 16/18; A–C takes 31/34. This chain is flagged. C–D takes 17/26 and does not link at 20 minutes. E–F is unknown in both directions. At 10 minutes the demo splits into six components; at 30 it merges into two.
 
 ### Catchments
 
@@ -160,7 +172,7 @@ Provide **directed minutes**, not seconds. Omit unknown/unreachable directions o
 
 Case data is held in browser memory and processed by the local Python server. It is not persisted by this app. Refreshing clears it and restores the demo. Coordinates are sent outside the local machine only when an approved routing gateway is explicitly configured. There is no analytics, cloud upload, public routing fallback or external runtime basemap request. Do not commit case data or secrets to this repository.
 
-A fixed set of OpenStreetMap raster tiles for the synthetic Metro Manila extent is bundled in `public/tiles`, with © OpenStreetMap contributors attribution. The interface reads them locally. Outside this extent, neutral map background still supports points and catchments; a worldwide offline basemap is not included. `scripts/bundle_basemap.py` documents a one-time fixed demo download and never accepts case coordinates. Do not run it at every launch. For broader coverage use licensed offline tiles or an approved internal tileserver, respecting the provider's terms.
+A fixed set of OpenStreetMap raster tiles for a fixed Metro Manila extent is bundled in `public/tiles`, with © OpenStreetMap contributors attribution. The interface reads them locally. Outside this extent, neutral map background still supports points and catchments; a worldwide offline basemap is not included. `scripts/bundle_basemap.py` documents a one-time fixed demo download and never accepts case coordinates. Do not run it at every launch. For broader coverage use licensed offline tiles or an approved internal tileserver, respecting the provider's terms.
 
 This unauthenticated MVP binds to loopback. Shared deployment requires your organization's authentication and transport controls, and an approved routing service with appropriate retention practices.
 
@@ -184,10 +196,10 @@ Or point `CHROMIUM_PATH` to an existing Chromium executable. On the build enviro
 Verified with **mock routing**:
 
 - Production TypeScript/Vite build.
-- Six API tests: chain grouping, missing/asymmetric times, isolation, threshold splits/merges, exact boundary and missing-versus-zero behavior, invalid payloads, closed mock polygons and export metadata.
+- API tests: chain grouping, missing/asymmetric times, isolation, threshold splits/merges, exact boundary and missing-versus-zero behavior, invalid payloads, closed mock polygons and export metadata.
 - Approved gateway contract via a local stub (not a real road-network service).
-- Chromium workflow: location CSV upload, duplicate/invalid coordinate correction and exclusion, coordinate-only paste and manual entry; pairwise CSV upload and paste; chain/asymmetry/missing/isolate checks; threshold changes; mock catchment thresholds/layer toggle/from-to changes; all three download formats and metadata; desktop/mobile layout, no page errors, and zero external browser requests.
+- Chromium workflow: all 52 default mall locations, sample CSV download, demo reset and mall analysis; location CSV upload, duplicate/invalid coordinate correction and exclusion, coordinate-only paste and manual entry; pairwise CSV upload and paste; chain/asymmetry/missing/isolate checks; threshold changes; mock catchment thresholds/layer toggle/from-to changes; all three download formats and metadata; desktop/mobile layout, no page errors, and zero external browser requests.
 
 **Live road-network verification: none.** No approved internal service or road-network dataset was provided. Basemap imagery is not routing evidence. Validate directed times, modes, inbound routing and polygon accuracy against your approved engine before case use. Candidate clusters are exploratory aids, not a determination of a relevant market.
 
-Example valid locations, flagged rows and a directed matrix are in `examples/`.
+Example mall locations, their source audit, a compatible synthetic directed matrix, flagged rows and separate edge-case fixtures are in `examples/`.

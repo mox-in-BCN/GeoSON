@@ -2,6 +2,8 @@ import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 const base=process.env.TEST_URL||'http://127.0.0.1:8001';
+const sampleCsv=await fs.readFile('examples/locations.csv','utf8');
+const sampleCount=sampleCsv.trim().split('\n').length-1;
 const browser=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),headless:true,args:['--no-sandbox']});
 const page=await browser.newPage({viewport:{width:1440,height:1040}});
 const errors=[],external=[];
@@ -11,6 +13,23 @@ await fs.mkdir('test-results',{recursive:true});
 const wait=async(fn)=>{for(let i=0;i<80;i++){if(await fn())return;await page.waitForTimeout(100);}throw Error('Timed out waiting for assertion');};
 try{
  await page.goto(base);
+ await wait(async()=>await page.locator('.locationlist .location').count()===sampleCount);
+ assert.match(await page.locator('.locationlist').innerText(),/SM Mall of Asia/);
+ assert.match(await page.locator('.locationlist').innerText(),/Ayala/);
+ assert.equal(await page.locator('.locationlist input:checked').count(),1);
+ assert.equal(await page.locator('.leaflet-locations-pane path.leaflet-interactive').count(),sampleCount);
+ // Use a separated northern mall; central NCR markers overlap at the fitted zoom.
+ await page.locator('.leaflet-locations-pane path.leaflet-interactive').nth(16).hover();
+ await wait(async()=>(await page.locator('.leaflet-tooltip').innerText()).includes('SM City Caloocan'));
+ await page.getByRole('button',{name:'Data & validation',exact:true}).click();
+ const sampleDownload=page.waitForEvent('download');
+ await page.getByRole('button',{name:'Download mall sample CSV',exact:true}).click();
+ const sampleFile=await sampleDownload;await sampleFile.saveAs('test-results/mall-sample.csv');
+ assert.equal(await fs.readFile('test-results/mall-sample.csv','utf8'),sampleCsv);
+ // Keep the intentionally synthetic chain fixture separate from real mall sample locations.
+ await page.locator('input[type=file]').setInputFiles('examples/locations-edge-cases.csv');
+ await page.getByRole('button',{name:'Map 6 valid locations'}).click();
+ await page.getByRole('button',{name:'Generate travel times',exact:true}).click();
  await wait(async()=>await page.locator('.clustercard').count()===3);
  assert.match(await page.locator('.clustercards').innerText(),/Intermediate links/);
  await page.locator('.clustercard').first().click();
@@ -25,6 +44,7 @@ try{
  await wait(async()=>await page.locator('.clustercard').count()===2);
  await page.getByLabel('Cluster threshold',{exact:true}).fill('20');
  await wait(async()=>await page.locator('.clustercard').count()===3);
+ await page.locator('.locationlist .location').filter({hasText:'Santa Mesa'}).locator('input').check();
  await page.getByRole('button',{name:'Generate catchments',exact:true}).click();
  await page.waitForFunction(()=>document.querySelectorAll('.layerchips button').length===3);
  await page.locator('.layerchips button').first().click();
@@ -71,8 +91,11 @@ try{
  await page.getByRole('button',{name:'Map 3 valid locations'}).click();
  assert.equal(await page.locator('.locationlist .location').count(),3);
  await page.getByRole('button',{name:'Reset demo'}).click();
+ await wait(async()=>await page.locator('.locationlist .location').count()===sampleCount);
+ assert.match(await page.locator('.locationlist').innerText(),/SM Mall of Asia/);
+ assert.equal(await page.locator('.locationlist input:checked').count(),1);
  await page.getByRole('button',{name:'Generate travel times',exact:true}).click();
- await wait(async()=>await page.locator('.clustercard').count()===3);
+ await wait(async()=>await page.locator('.clustercard').count()>0);
  await page.getByRole('button',{name:'Generate catchments',exact:true}).click();
  await page.waitForFunction(()=>document.querySelectorAll('.layerchips button').length===3);
  if(await page.getByRole('button',{name:'Dismiss notification'}).isVisible())await page.getByRole('button',{name:'Dismiss notification'}).click();
