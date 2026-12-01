@@ -6,52 +6,84 @@ This repository contains **GeoStudy**, a local browser app for PCC economists ex
 
 This source was reconstructed from the original GeoStudy conversation after its temporary workspace files became unavailable. It preserves the requested local MVP workflow and includes repeatable verification. The default sample contains real major Metro Manila malls with approximate public-map coordinates. The app ships with OpenStreetMap road data for Metro Manila, Cebu and Davao. Travel times and catchments use local road routing by default. The mock demo is opt-in.
 
-## Open in VS Code
-
-1. In VS Code, press **Cmd+Shift+P** on Mac (**Ctrl+Shift+P** on Windows).
-2. Choose **Git: Clone**, then enter `https://github.com/mox-in-BCN/GeoSON.git`.
-3. Sign in to GitHub when asked; this repository is private.
-4. Choose a local folder and click **Open** when cloning finishes. Trust the folder if you trust this code.
-5. Open **Terminal → New Terminal** and follow the setup below. The Codex extension can help run these commands after you sign in with ChatGPT.
-
-Alternatively, clone in a terminal:
-
-```bash
-git clone https://github.com/mox-in-BCN/GeoSON.git
-cd GeoSON
-code .
-```
-
 ## Run on your computer
 
-Requires **Python 3.11+** and **Node.js 22.12+** (Node 20.19+ is also supported). Use current Chrome, Edge, Firefox or Safari.
+### Quickstart for Windows
 
-Create a Python environment:
+GeoSON runs on your computer and opens in a web browser. You enter a few setup commands in Windows **Command Prompt**. Any current browser such as Edge, Chrome or Firefox will work.
 
-```bash
-python -m venv .venv
+**1. Install Python and Node.js**
+
+- Install **64-bit Python 3.12**. If the installer offers **Add python.exe to PATH**, check it. [Python for Windows](https://www.python.org/downloads/windows/)
+- Install **Node.js 22.12 or newer** using the **LTS** installer. This also installs `npm`, which sets up the interface. [Node.js downloads](https://nodejs.org/en/download)
+
+You only need to install these once. Close and reopen any Command Prompt windows after installing them.
+
+**2. Download GeoSON and open Command Prompt**
+
+1. Sign in to GitHub with an account that has access to the private GeoSON repository. Click **Code → Download ZIP**. [GeoSON on GitHub](https://github.com/mox-in-BCN/GeoSON)
+2. In File Explorer, right-click the downloaded ZIP and choose **Extract All**. Open the extracted folder that contains `README.md` and `package.json`. It may be called `GeoSON-main`.
+3. Click the **address bar** at the top of that File Explorer window, type `cmd`, and press **Enter**. This opens Command Prompt in the correct folder.
+
+If your office already uses Git, open Command Prompt from the folder where you want to keep GeoSON and run the two commands below. GitHub may ask you to sign in.
+
+```bat
+git clone https://github.com/mox-in-BCN/GeoSON.git
+cd GeoSON
 ```
 
-Activate it:
+**3. Set up and start GeoSON**
 
-- Mac/Linux: `source .venv/bin/activate`
-- Windows PowerShell: `.venv\Scripts\Activate.ps1`
-- Windows Command Prompt: `.venv\Scripts\activate.bat`
+Copy one line at a time into Command Prompt, press **Enter**, and wait for it to finish before continuing. The first setup needs an internet connection.
 
-On Mac, use `python3` instead of `python` when creating the environment if needed. After activation, run:
-
-```bash
-python -m pip install -r requirements.lock
+```bat
+py -3.12 -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.lock
 npm ci
 npm run build
-python -m uvicorn backend.main:app --host 127.0.0.1 --port 8001
+.venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8001
 ```
 
-Open **http://127.0.0.1:8001**. Keep the terminal open while using the app. Stop with **Ctrl+C**. After installing dependencies, the app and local routing work offline with the bundled road data.
+The first line creates a project-specific Python environment. The next three install packages and prepare the interface. The last line starts GeoSON and keeps running while you use it.
 
-For subsequent starts on Mac/Linux, `bash run.sh` builds and serves the app using `.venv` and installs any missing routing dependencies. On Windows, use the build and `python -m uvicorn` commands above after activating the environment. If port 8001 is in use, choose another port with `--port` and open that address.
+**4. Open GeoSON**
 
-For frontend development, keep Python running on port 8001 and run `npm run dev` in a second terminal. Vite proxies `/api` to the Python server. Rebuild and restart Python after changing the production frontend. FastAPI serves both the built interface and `/api`; no separate Node server is needed in normal use.
+When Command Prompt says **Uvicorn running**, open the address below in your browser. Keep Command Prompt open. Try **Generate travel times** in **Study setup** to group the sample malls. The first calculation for the full sample may take a few minutes. After setup, the bundled road data works offline without an API key. [Open GeoSON on this computer](http://127.0.0.1:8001)
+
+**Stop and restart**
+
+Press **Ctrl+C** in the Command Prompt window running GeoSON to stop it. To reopen it, open Command Prompt in the same GeoSON folder, run this command, and refresh the browser.
+
+```bat
+.venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8001
+```
+
+**Update GeoSON**
+
+- To update a Git clone, stop GeoSON, run `git pull` in that folder, then run the lines in step 3 starting with the package installation command.
+- To update a ZIP copy, download and extract the new ZIP to a separate folder and repeat setup there. Save any study exports you want to keep before refreshing or restarting.
+
+If Command Prompt does not recognize `py`, try `python --version`. If it reports Python 3.12, use `python -m venv .venv` for the first line. If `npm` is unavailable, reopen Command Prompt after installing Node.js and check with `node --version`. If port 8001 is already in use, change the last line to `--port 8002` and open `http://127.0.0.1:8002`.
+
+### Quickstart for macOS and Linux
+
+Install **Python 3.12** and **Node.js 22.12 or newer**. On Linux, include your distribution’s Python virtual environment package if it is installed separately. Download and extract GeoSON from GitHub as above. Open **Terminal**, type `cd ` with a space, drag the GeoSON folder into the window, and press **Enter**. You can also enter the folder path in quotes, for example `cd "$HOME/Downloads/GeoSON-main"`. [Python downloads](https://www.python.org/downloads/) · [Node.js downloads](https://nodejs.org/en/download)
+
+Run these lines one at a time.
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.lock
+npm ci
+npm run build
+.venv/bin/python -m uvicorn backend.main:app --host 127.0.0.1 --port 8001
+```
+
+Use `python3.12` for the first line if `python3 --version` shows a different version and Python 3.12 is installed. When the server starts, open the same address in your browser. Press **Ctrl+C** to stop it and rerun the last line to restart it. You can also use `bash run.sh` to rebuild and start the app after setup. Follow the same Git or ZIP update steps with the macOS/Linux commands above. [Open GeoSON on this computer](http://127.0.0.1:8001)
+
+### Frontend development
+
+With the Python server running on port 8001, run `npm run dev` in a second terminal. Vite proxies `/api` to the Python server. For normal use, FastAPI serves the built interface and API together.
 
 ## Workflow
 
@@ -133,7 +165,7 @@ export GEOSON_OSM_FILES="manila.osm.pbf,cebu.osm.pbf,davao.osm.pbf"
 bash run.sh
 ```
 
-In PowerShell, set `$env:GEOSON_OSM_FILES = 'manila.osm.pbf,cebu.osm.pbf,davao.osm.pbf'` and run the build/Uvicorn commands from the setup section. Use paths relative to the project directory or absolute paths. Unset `ROUTING_URL` to select local routing and unset `GEOSON_OSM_FILES` to restore the bundled data. The engine also accepts an unclipped Philippines extract (set one path) but that takes more memory and time to read. Keep extracts outside version control. OpenStreetMap data © OpenStreetMap contributors, [ODbL](https://www.openstreetmap.org/copyright).
+In Windows Command Prompt, run `set "GEOSON_OSM_FILES=manila.osm.pbf,cebu.osm.pbf,davao.osm.pbf"` before the last command in the Windows quickstart. In PowerShell, use `$env:GEOSON_OSM_FILES = 'manila.osm.pbf,cebu.osm.pbf,davao.osm.pbf'`. Use paths relative to the project directory or absolute paths. Unset `ROUTING_URL` to select local routing and unset `GEOSON_OSM_FILES` to restore the bundled data. The engine also accepts an unclipped Philippines extract (set one path) but that takes more memory and time to read. Keep extracts outside version control. OpenStreetMap data © OpenStreetMap contributors, [ODbL](https://www.openstreetmap.org/copyright).
 
 Both calculations use the same directed driving graph, including mapped one-way roads and common motor-vehicle access tags. Sites prefer a street node within 250 m to avoid snapping a mall centroid to an isolated parking aisle. Otherwise the engine uses the nearest supported road node within 500 m. Use verified vehicle access points for case work. Unreachable matrix pairs are unknown. Catchment polygons show a 100 m display buffer around reachable road segments, including partially reachable segments, and are limited by extract coverage. Local routing uses tagged speed limits where numeric, class speed assumptions, and optional slowdown factors. It approximates driving and does not account for turn restrictions, signal timing, incidents, or queue spillback.
 
@@ -165,7 +197,7 @@ export ROUTING_MODES='driving,walking,cycling'
 python -m uvicorn backend.main:app --host 127.0.0.1 --port 8001
 ```
 
-For Windows PowerShell, set the same values with `$env:ROUTING_URL = 'https://...'`, etc. Configure only modes actually supported by your gateway.
+In Windows Command Prompt, set the variables with commands such as `set "ROUTING_URL=https://routing.internal.example/geostudy"`, then start GeoSON in that same window. In PowerShell, use `$env:ROUTING_URL = 'https://routing.internal.example/geostudy'`. Configure only modes actually supported by your gateway.
 
 The local server posts to `{ROUTING_URL}/matrix` and `{ROUTING_URL}/isochrones`. It verifies TLS, refuses HTTP redirects, uses a 90-second timeout and sends `Authorization: Bearer <ROUTING_TOKEN>` if configured. Browser users cannot set this destination. The gateway inherits normal HTTP proxy settings; use `NO_PROXY` as appropriate for your internal network. Network/service errors are reported without falling back to a public service or mock results.
 
