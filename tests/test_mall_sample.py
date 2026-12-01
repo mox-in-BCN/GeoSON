@@ -12,7 +12,8 @@ def read_csv(name):
         return list(csv.DictReader(f))
 
 
-def test_major_malls_and_matrix_are_compatible():
+def test_major_malls_and_matrix_are_compatible(monkeypatch):
+    monkeypatch.setattr('backend.main.MOCK_ENABLED', True)
     locations = read_csv('locations.csv')
     ids = {r['location_id'] for r in locations}
     assert len(locations) == len(ids) == 52

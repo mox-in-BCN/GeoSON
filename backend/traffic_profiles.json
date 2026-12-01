@@ -1,0 +1,17 @@
+{
+  "source": "GeoSON illustrative corridor assumptions, version 1",
+  "profiles": {"am_peak": "Weekday AM peak", "pm_peak": "Weekday PM peak"},
+  "zones": [
+    {"city":"Metro Manila","name":"EDSA–Ortigas","bounds":[121.030,14.561,121.070,14.618],"speed_factors":{"am_peak":0.55,"pm_peak":0.45}},
+    {"city":"Metro Manila","name":"EDSA–Cubao and North Avenue","bounds":[121.023,14.610,121.064,14.664],"speed_factors":{"am_peak":0.55,"pm_peak":0.50}},
+    {"city":"Metro Manila","name":"C-5–Taguig and Pasig","bounds":[121.060,14.519,121.094,14.598],"speed_factors":{"am_peak":0.60,"pm_peak":0.52}},
+    {"city":"Metro Manila","name":"Commonwealth–Fairview","bounds":[121.046,14.660,121.090,14.738],"speed_factors":{"am_peak":0.60,"pm_peak":0.55}},
+    {"city":"Metro Manila","name":"Baclaran–Coastal Road approaches","bounds":[120.982,14.474,121.011,14.540],"speed_factors":{"am_peak":0.60,"pm_peak":0.55}},
+    {"city":"Cebu","name":"Cebu City–Mandaue corridor","bounds":[123.899,10.305,123.954,10.355],"speed_factors":{"am_peak":0.58,"pm_peak":0.50}},
+    {"city":"Cebu","name":"Mactan bridge approaches","bounds":[123.940,10.301,123.987,10.334],"speed_factors":{"am_peak":0.60,"pm_peak":0.55}},
+    {"city":"Cebu","name":"South Road–Talisay approaches","bounds":[123.824,10.241,123.882,10.294],"speed_factors":{"am_peak":0.60,"pm_peak":0.55}},
+    {"city":"Davao","name":"J.P. Laurel–Bajada and Lanang","bounds":[125.610,7.084,125.662,7.131],"speed_factors":{"am_peak":0.62,"pm_peak":0.55}},
+    {"city":"Davao","name":"Downtown–Matina crossings","bounds":[125.577,7.045,125.618,7.081],"speed_factors":{"am_peak":0.60,"pm_peak":0.53}},
+    {"city":"Davao","name":"MacArthur Highway–Talomo","bounds":[125.536,7.026,125.587,7.069],"speed_factors":{"am_peak":0.65,"pm_peak":0.58}}
+  ]
+}

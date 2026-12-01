@@ -1,5 +1,11 @@
 from fastapi.testclient import TestClient
+import pytest
 from backend.main import app
+
+
+@pytest.fixture(autouse=True)
+def enable_mock(monkeypatch):
+    monkeypatch.setattr('backend.main.MOCK_ENABLED', True)
 
 c=TestClient(app)
 LOC=[dict(location_id=x,latitude=14.6+i*.01,longitude=121+i*.01) for i,x in enumerate('ABCDEF')]

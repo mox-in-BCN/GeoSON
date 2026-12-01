@@ -9,7 +9,10 @@ export type Link = {a:string; b:string; outbound:number; inbound:number};
 export type Cluster = {id:number; members:string[]; isolated:boolean; indirect_pairs:{a:string;b:string;reason:string}[]; links:Link[]};
 export type Result = {clusters:Cluster[]; links:Link[]; missing_pairs:{a:string;b:string;directions:string[]}[]; asymmetric_pairs:Link[]; metadata:Record<string,unknown>};
 export type Geo = {type:'FeatureCollection'; features:any[]; metadata:Record<string,unknown>};
-export type Config = {mock:boolean; source:string; modes:string[]};
+export type TrafficZone = {city:string; name:string; bounds:[number,number,number,number]; speed_factors:Record<string,number>};
+export type Config = {mock:boolean; source:string; modes:string[]; routing_ready:boolean;
+ traffic?:{source:string; profiles:Record<string,string>; zones:TrafficZone[]}};
+export type Matrix = {pairs:Pair[]; source:string; traffic_profile?:string; traffic_source?:string};
 
 export const colors = ['#18877b','#d89145','#7d80b9','#c96f69','#428eb0','#839452'];
 // One canonical sample file powers both the import download and the initial map.

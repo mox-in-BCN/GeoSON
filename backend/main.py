@@ -8,12 +8,22 @@ from typing import Literal
 import httpx
 from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
+from starlette.concurrency import run_in_threadpool
+
+from .road_network import load_network, traffic
 from pydantic import BaseModel, Field
 
 app = FastAPI(title='GeoStudy', version='1.0.0')
 ROUTING_URL = os.getenv('ROUTING_URL', '').rstrip('/')
-SOURCE = os.getenv('ROUTING_SOURCE', 'Approved internal service') if ROUTING_URL else 'Local synthetic mock'
+OSM_PATHS = tuple(p.strip() for p in os.getenv('GEOSON_OSM_FILES', '').split(',') if p.strip())
+LOCAL_ROADS = bool(OSM_PATHS and not ROUTING_URL)
+TRAFFIC_FILE = os.getenv('GEOSON_TRAFFIC_FILE', str(Path(__file__).with_name('traffic_profiles.json')))
+MOCK_ENABLED = os.getenv('GEOSON_ENABLE_MOCK') == '1'
+SOURCE = (os.getenv('ROUTING_SOURCE', 'Approved internal service') if ROUTING_URL
+          else 'Local OpenStreetMap roads' if LOCAL_ROADS else 'Local synthetic mock')
 MODES = [s.strip() for s in os.getenv('ROUTING_MODES', 'driving,walking,cycling').split(',') if s.strip()]
+if LOCAL_ROADS:
+    MODES = ['driving']
 RULE = 'Link when both directed travel times are within the threshold; group connected components.'
 
 
@@ -40,6 +50,7 @@ class Study(BaseModel):
     direction: Literal['from', 'to'] = 'from'
     selected_ids: list[str] = Field(default_factory=list)
     pair_source: str = 'Uploaded travel-time table'
+    traffic_profile: str = Field(default='baseline', max_length=60)
 
     def check(self):
         ids = [p.location_id for p in self.locations]
@@ -60,7 +71,51 @@ def metadata(r, source):
 
 @app.get('/api/config')
 def config():
-    return dict(source=SOURCE, mock=not bool(ROUTING_URL), modes=MODES)
+    result = dict(source=SOURCE, mock=not bool(ROUTING_URL or LOCAL_ROADS), modes=MODES,
+                  routing_ready=bool(ROUTING_URL or LOCAL_ROADS or MOCK_ENABLED))
+    if LOCAL_ROADS:
+        try:
+            result['traffic'] = traffic(TRAFFIC_FILE)
+        except (OSError, ValueError, KeyError, TypeError):
+            raise HTTPException(503, 'Check the local traffic profile file.')
+    return result
+
+
+def local_routing(r, catchments=False):
+    try:
+        catalog = traffic(TRAFFIC_FILE)
+        network = load_network(OSM_PATHS)
+    except (ImportError, OSError, ValueError, RuntimeError, KeyError, TypeError):
+        raise HTTPException(503, 'Check the local OSM extracts, routing dependencies and traffic profile file.')
+    profile = r.traffic_profile
+    if profile != 'baseline' and profile not in catalog['profiles']:
+        raise HTTPException(422, 'Unknown traffic profile.')
+    zones = [(z['bounds'], z['speed_factors'][profile]) for z in catalog['zones']
+             if profile in z['speed_factors']]
+    traffic_metadata = dict(traffic_profile=profile,
+                            traffic_source=catalog['source'] if profile != 'baseline' else 'OSM tags and baseline speed assumptions')
+    if not catchments:
+        return dict(pairs=list(network.matrix(r.locations, zones)), source=SOURCE, **traffic_metadata)
+    features = []
+    for loc in r.locations:
+        if loc.location_id not in r.selected_ids:
+            continue
+        node = network.snap(loc)
+        if node is None:
+            raise HTTPException(422, f'No supported road within 500 m of {loc.location_id}. Check extract coverage.')
+        for threshold, polygon in network.polygons(node, r.thresholds, zones, r.direction == 'to'):
+            properties = dict(location_id=loc.location_id, threshold_minutes=threshold,
+                              mode=r.mode, direction=r.direction, source=SOURCE, synthetic=False,
+                              **traffic_metadata)
+            features.append(dict(type='Feature', geometry=polygon, properties=properties))
+    return dict(type='FeatureCollection', features=features,
+                metadata={**metadata(r, SOURCE), **traffic_metadata, 'road_buffer_meters': 100})
+
+
+def require_mock():
+    if not MOCK_ENABLED:
+        raise HTTPException(503, 'Configure local OpenStreetMap data or an approved routing service.')
+
 
 
 @app.post('/api/clusters')
@@ -117,7 +172,7 @@ async def internal(endpoint, r):
     headers = {'Authorization': f'Bearer {os.environ["ROUTING_TOKEN"]}'} if os.getenv('ROUTING_TOKEN') else {}
     try:
         async with httpx.AsyncClient(timeout=90, follow_redirects=False) as client:
-            response = await client.post(f'{ROUTING_URL}/{endpoint}', json=r.model_dump(), headers=headers)
+            response = await client.post(f'{ROUTING_URL}/{endpoint}', json=r.model_dump(exclude={'traffic_profile'}), headers=headers)
             response.raise_for_status()
             data = response.json()
             if not isinstance(data, dict):
@@ -138,6 +193,9 @@ async def matrix(r: Study):
         except (KeyError, ValueError, TypeError, HTTPException):
             raise HTTPException(502, 'Routing service returned an invalid directed matrix.')
         return dict(pairs=[p.model_dump() for p in pairs], source=SOURCE)
+    if LOCAL_ROADS:
+        return await run_in_threadpool(local_routing, r)
+    require_mock()
     fixture = {('A','B'):(12,14), ('B','C'):(16,18), ('A','C'):(31,34), ('C','D'):(17,26),
                ('D','E'):(11,13), ('A','D'):(40,42), ('A','E'):(49,48), ('B','D'):(33,35),
                ('B','E'):(42,44), ('C','E'):(29,31)}
@@ -185,6 +243,9 @@ async def isochrones(r: Study):
             raise HTTPException(502, 'Routing service must return every selected location and threshold.')
         data['metadata'] = metadata(r, SOURCE)
         return data
+    if LOCAL_ROADS:
+        return await run_in_threadpool(local_routing, r, True)
+    require_mock()
     features = []
     for loc in r.locations:
         if loc.location_id not in r.selected_ids:

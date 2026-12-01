@@ -4,7 +4,7 @@ Geospatial Exploration of Scope, Overlap, and Networks.
 
 This repository contains **GeoStudy**, a local browser app for PCC economists exploring candidate geographic markets from location coordinates and directed road travel times. It uses **React + TypeScript + Leaflet** for the interface and **Python + FastAPI** for analysis.
 
-This source was reconstructed from the original GeoStudy conversation after its temporary workspace files became unavailable. It preserves the requested local MVP workflow and includes repeatable verification. The default sample contains real major Metro Manila malls with approximate public-map coordinates. Demo travel times and catchment shapes remain synthetic; no case coordinates are included.
+This source was reconstructed from the original GeoStudy conversation after its temporary workspace files became unavailable. It preserves the requested local MVP workflow and includes repeatable verification. The default sample contains real major Metro Manila malls with approximate public-map coordinates. Configure local OpenStreetMap data or an approved routing gateway to calculate road-network travel times and catchments. The separate mock demo is opt-in.
 
 ## Open in VS Code
 
@@ -47,7 +47,7 @@ npm run build
 python -m uvicorn backend.main:app --host 127.0.0.1 --port 8001
 ```
 
-Open **http://127.0.0.1:8001**. Keep the terminal open while using the app. Stop with **Ctrl+C**. Dependencies install over the network; after installation the local mock demo requires no internet connection.
+Open **http://127.0.0.1:8001**. Keep the terminal open while using the app. Stop with **Ctrl+C**. Dependencies install over the network; after installation the app and local routing work offline once you have the road extracts.
 
 For subsequent starts on Mac/Linux, `bash run.sh` builds and serves the app using `.venv`. On Windows, use the build and `python -m uvicorn` commands above after activating the environment. If port 8001 is in use, choose another port with `--port` and open that address.
 
@@ -67,7 +67,7 @@ SM02,14.584728,121.056883,SM Megamall,SM
 
 `location_id`, `latitude`, `longitude` are required. Optional aliases: `location_name` for `name`; `group` or `group_label` for `firm`. Location header names are trimmed and normalized to lower case. You can also paste `latitude,longitude` on each line; numeric IDs are generated.
 
-Latitude must be within ±90 and longitude within ±180. Duplicate IDs flag every included row with that ID. Correct cells or uncheck rows to exclude them. Only valid included locations appear on the map. The map fits the included locations, and marker popups show names, coordinates and groups. For more than 12 locations, names appear on hover to keep the map readable. Check locations in the left list to select catchment origins/destinations; **all** valid included locations participate in clustering.
+Latitude must be within ±90 and longitude within ±180. Duplicate IDs flag every included row with that ID. Correct cells or uncheck rows to exclude them. Only valid included locations appear on the map. The map fits the included locations, and marker popups show names, coordinates and groups. For more than 12 locations, names appear on hover to keep the map readable. In **Study setup**, choose **Pin colors → By firm**, then open **Edit firm colors** to change any firm's color for the current session. Cluster links and cards retain their cluster colors. Check locations in the left list to select catchment origins/destinations; **all** valid included locations participate in clustering.
 
 The MVP supports 300 locations and file uploads up to 5 MB. Changing locations clears travel times and catchments to avoid reusing stale results.
 
@@ -105,7 +105,7 @@ The separate synthetic edge-case fixture (`examples/locations-edge-cases.csv` wi
 
 Select one or more locations, enter 1–8 distinct thresholds in minutes (comma-separated, >0 and ≤240), choose a supported mode and **From location** or **To location**, and generate catchments. Toggle individual thresholds, all catchments or connecting links. Labels/tooltips show threshold, mode and direction.
 
-A travel-time table supports clustering but cannot reconstruct polygons. Drawing catchment polygons requires road-network routing or precomputed isochrones from a service. This MVP's default catchment generator makes explicitly labeled **synthetic demo shapes**, not actual road-network isochrones. It must not be used as evidence of road accessibility.
+A travel-time table supports clustering but cannot reconstruct polygons. Drawing catchment polygons requires road-network routing or precomputed isochrones from a service. Catchments use the routing backend, travel mode and traffic scenario selected under **Travel-time analysis**. The direction setting controls whether roads are traversed from or to the selected site.
 
 ### Export
 
@@ -115,11 +115,35 @@ A travel-time table supports clustering but cannot reconstruct polygons. Drawing
 - Pairwise CSV: every nonself directed pair, including unknown pairs, times/status and metadata.
 - Generated catchment GeoJSON: WGS84 polygons and generation metadata, including per-feature synthetic status.
 
-Metadata includes threshold, travel mode, catchment direction, both-directions grouping rule and routing source. GeoJSON retains its own generation settings. CSV formula-like values are escaped for safer spreadsheet opening. Downloaded files are saved by your browser.
+Metadata includes threshold, travel mode, catchment direction, both-directions grouping rule and routing source. Exports from local road routing also record the traffic scenario and its source. GeoJSON retains its own generation settings. CSV formula-like values are escaped for safer spreadsheet opening. Downloaded files are saved by your browser.
+
+## Route locally with OpenStreetMap
+
+Install the optional dependencies in the same Python environment as GeoSON:
+
+```bash
+python -m pip install -r requirements-routing.txt
+```
+
+Download the [Philippines OSM extract from Geofabrik](https://download.geofabrik.de/asia/philippines.html). For faster loading, use [Osmium Tool](https://osmcode.org/osmium-tool/) to clip it to three regions, keeping complete ways:
+
+```bash
+osmium extract -s complete_ways -b 120.65,14.15,121.45,15.02 philippines-latest.osm.pbf -o manila.osm.pbf
+osmium extract -s complete_ways -b 123.55,9.83,124.18,10.87 philippines-latest.osm.pbf -o cebu.osm.pbf
+osmium extract -s complete_ways -b 125.18,6.72,125.87,7.52 philippines-latest.osm.pbf -o davao.osm.pbf
+export GEOSON_OSM_FILES="manila.osm.pbf,cebu.osm.pbf,davao.osm.pbf"
+bash run.sh
+```
+
+In PowerShell, set `$env:GEOSON_OSM_FILES = 'manila.osm.pbf,cebu.osm.pbf,davao.osm.pbf'` and run the build/Uvicorn commands from the setup section. Use paths relative to the project directory or absolute paths. Unset `ROUTING_URL` to select local routing. The engine also accepts an unclipped Philippines extract (set one path) but that takes more memory and time to read. Keep extracts outside version control. OpenStreetMap data © OpenStreetMap contributors, [ODbL](https://www.openstreetmap.org/copyright).
+
+Both calculations use the same directed driving graph, including mapped one-way roads and common motor-vehicle access tags. Sites prefer a street node within 250 m to avoid snapping a mall centroid to an isolated parking aisle. Otherwise the engine uses the nearest supported road node within 500 m. Use verified vehicle access points for case work. Unreachable matrix pairs are unknown. Catchment polygons show a 100 m display buffer around reachable road segments, including partially reachable segments, and are limited by extract coverage. Local routing uses tagged speed limits where numeric, class speed assumptions, and optional slowdown factors. It approximates driving and does not account for turn restrictions, signal timing, incidents, or queue spillback.
+
+**Traffic scenario** lets you choose baseline speeds or a weekday morning or evening peak scenario. **Traffic zones** on the map shows the active scenario's corridor boxes. The stored assumptions in [backend/traffic_profiles.json](backend/traffic_profiles.json) cover selected arterial corridors in Metro Manila, Cebu and Davao. For example, a factor of 0.55 means an arterial segment whose midpoint is in the zone is modeled at 55% of its baseline speed. Where boxes overlap, the lowest factor applies. The supplied factors are illustrative and have not been calibrated against observed traffic. To use locally calibrated factors, copy that JSON, set its `source` to document your observations and time window, update the zones and factors, set `GEOSON_TRAFFIC_FILE` to the file path and restart. Compare estimates with independent trips by corridor, direction and time period before relying on them in a study.
 
 ## Connect an approved routing backend
 
-By default all routing is local and synthetic. To use actual road-network travel times and isochrones, configure a **fixed approved internal gateway** before starting Python:
+For an existing engine, including a gateway with validated historical or live traffic, configure the **fixed approved internal gateway** before starting Python. Configure its traffic policy on the gateway so both endpoints use the same settings. GeoSON's local corridor scenarios apply only to the local OpenStreetMap engine:
 
 Mac/Linux:
 
@@ -184,7 +208,7 @@ API tests:
 python -m pytest -q
 ```
 
-Browser tests (with the built app running on port 8001):
+For mock verification, start the built app with `GEOSON_ENABLE_MOCK=1` and no configured routing backend. Port 8001 is the browser test default.
 
 ```bash
 npx playwright install chromium
@@ -200,6 +224,8 @@ Verified with **mock routing**:
 - Approved gateway contract via a local stub (not a real road-network service).
 - Chromium workflow: all 52 default mall locations, sample CSV download, demo reset and mall analysis; location CSV upload, duplicate/invalid coordinate correction and exclusion, coordinate-only paste and manual entry; pairwise CSV upload and paste; chain/asymmetry/missing/isolate checks; threshold changes; mock catchment thresholds/layer toggle/from-to changes; all three download formats and metadata; desktop/mobile layout, no page errors, and zero external browser requests.
 
-**Live road-network verification: none.** No approved internal service or road-network dataset was provided. Basemap imagery is not routing evidence. Validate directed times, modes, inbound routing and polygon accuracy against your approved engine before case use. Candidate clusters are exploratory aids, not a determination of a relevant market.
+**Road-network verification:** Tested matrices and both catchment directions against small public OpenStreetMap extracts in Ortigas, Cebu City and Davao City. The PM scenario increased the tested travel times in each extract. Chromium verified custom SM pin colors, the traffic zone overlay, a PM routing matrix and inbound catchments for an Ortigas mall sample. These checks cover routing behavior on sample roads. Full metro coverage and traffic calibration require separate verification.
+
+**Live traffic verification:** No measured traffic feed or approved internal service was available. Verify the provider and calibration before using traffic-sensitive results in a case. Candidate clusters are exploratory aids, not a determination of a relevant market.
 
 Example mall locations, their source audit, a compatible synthetic directed matrix, flagged rows and separate edge-case fixtures are in `examples/`.
