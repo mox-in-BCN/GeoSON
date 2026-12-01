@@ -4,7 +4,7 @@ Geospatial Exploration of Scope, Overlap, and Networks.
 
 This repository contains **GeoStudy**, a local browser app for PCC economists exploring candidate geographic markets from location coordinates and directed road travel times. It uses **React + TypeScript + Leaflet** for the interface and **Python + FastAPI** for analysis.
 
-This source was reconstructed from the original GeoStudy conversation after its temporary workspace files became unavailable. It preserves the requested local MVP workflow and includes repeatable verification. The default sample contains real major Metro Manila malls with approximate public-map coordinates. Configure local OpenStreetMap data or an approved routing gateway to calculate road-network travel times and catchments. The separate mock demo is opt-in.
+This source was reconstructed from the original GeoStudy conversation after its temporary workspace files became unavailable. It preserves the requested local MVP workflow and includes repeatable verification. The default sample contains real major Metro Manila malls with approximate public-map coordinates. The app ships with OpenStreetMap road data for Metro Manila, Cebu and Davao. Travel times and catchments use local road routing by default. The mock demo is opt-in.
 
 ## Open in VS Code
 
@@ -47,9 +47,9 @@ npm run build
 python -m uvicorn backend.main:app --host 127.0.0.1 --port 8001
 ```
 
-Open **http://127.0.0.1:8001**. Keep the terminal open while using the app. Stop with **Ctrl+C**. Dependencies install over the network; after installation the app and local routing work offline once you have the road extracts.
+Open **http://127.0.0.1:8001**. Keep the terminal open while using the app. Stop with **Ctrl+C**. After installing dependencies, the app and local routing work offline with the bundled road data.
 
-For subsequent starts on Mac/Linux, `bash run.sh` builds and serves the app using `.venv`. On Windows, use the build and `python -m uvicorn` commands above after activating the environment. If port 8001 is in use, choose another port with `--port` and open that address.
+For subsequent starts on Mac/Linux, `bash run.sh` builds and serves the app using `.venv` and installs any missing routing dependencies. On Windows, use the build and `python -m uvicorn` commands above after activating the environment. If port 8001 is in use, choose another port with `--port` and open that address.
 
 For frontend development, keep Python running on port 8001 and run `npm run dev` in a second terminal. Vite proxies `/api` to the Python server. Rebuild and restart Python after changing the production frontend. FastAPI serves both the built interface and `/api`; no separate Node server is needed in normal use.
 
@@ -119,13 +119,9 @@ Metadata includes threshold, travel mode, catchment direction, both-directions g
 
 ## Route locally with OpenStreetMap
 
-Install the optional dependencies in the same Python environment as GeoSON:
+The standard install loads the bundled road extract automatically. **Weekday PM peak** and the **Traffic zones** layer are selected when the app opens. Switch to **Baseline road speeds** to route without slowdown factors and turn off **Traffic zones** to hide the corridor outlines. The app loads the road graph on the first routing request. A full travel-time matrix can take a few minutes, depending on the number of locations and the computer. See the [bundled road data notice](backend/data/README.md) for source and coverage.
 
-```bash
-python -m pip install -r requirements-routing.txt
-```
-
-Download the [Philippines OSM extract from Geofabrik](https://download.geofabrik.de/asia/philippines.html). For faster loading, use [Osmium Tool](https://osmcode.org/osmium-tool/) to clip it to three regions, keeping complete ways:
+To replace or update the bundled snapshot, download the [Philippines OSM extract from Geofabrik](https://download.geofabrik.de/asia/philippines.html). For faster loading, use [Osmium Tool](https://osmcode.org/osmium-tool/) to clip it to three regions, keeping complete ways:
 
 ```bash
 osmium extract -s complete_ways -b 120.65,14.15,121.45,15.02 philippines-latest.osm.pbf -o manila.osm.pbf
@@ -135,7 +131,7 @@ export GEOSON_OSM_FILES="manila.osm.pbf,cebu.osm.pbf,davao.osm.pbf"
 bash run.sh
 ```
 
-In PowerShell, set `$env:GEOSON_OSM_FILES = 'manila.osm.pbf,cebu.osm.pbf,davao.osm.pbf'` and run the build/Uvicorn commands from the setup section. Use paths relative to the project directory or absolute paths. Unset `ROUTING_URL` to select local routing. The engine also accepts an unclipped Philippines extract (set one path) but that takes more memory and time to read. Keep extracts outside version control. OpenStreetMap data © OpenStreetMap contributors, [ODbL](https://www.openstreetmap.org/copyright).
+In PowerShell, set `$env:GEOSON_OSM_FILES = 'manila.osm.pbf,cebu.osm.pbf,davao.osm.pbf'` and run the build/Uvicorn commands from the setup section. Use paths relative to the project directory or absolute paths. Unset `ROUTING_URL` to select local routing and unset `GEOSON_OSM_FILES` to restore the bundled data. The engine also accepts an unclipped Philippines extract (set one path) but that takes more memory and time to read. Keep extracts outside version control. OpenStreetMap data © OpenStreetMap contributors, [ODbL](https://www.openstreetmap.org/copyright).
 
 Both calculations use the same directed driving graph, including mapped one-way roads and common motor-vehicle access tags. Sites prefer a street node within 250 m to avoid snapping a mall centroid to an isolated parking aisle. Otherwise the engine uses the nearest supported road node within 500 m. Use verified vehicle access points for case work. Unreachable matrix pairs are unknown. Catchment polygons show a 100 m display buffer around reachable road segments, including partially reachable segments, and are limited by extract coverage. Local routing uses tagged speed limits where numeric, class speed assumptions, and optional slowdown factors. It approximates driving and does not account for turn restrictions, signal timing, incidents, or queue spillback.
 
@@ -208,7 +204,7 @@ API tests:
 python -m pytest -q
 ```
 
-For mock verification, start the built app with `GEOSON_ENABLE_MOCK=1` and no configured routing backend. Port 8001 is the browser test default.
+For mock verification, start the built app with `GEOSON_ENABLE_MOCK=1` and leave `ROUTING_URL` and `GEOSON_OSM_FILES` unset. Port 8001 is the browser test default.
 
 ```bash
 npx playwright install chromium

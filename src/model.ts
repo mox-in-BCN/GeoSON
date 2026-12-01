@@ -10,7 +10,7 @@ export type Cluster = {id:number; members:string[]; isolated:boolean; indirect_p
 export type Result = {clusters:Cluster[]; links:Link[]; missing_pairs:{a:string;b:string;directions:string[]}[]; asymmetric_pairs:Link[]; metadata:Record<string,unknown>};
 export type Geo = {type:'FeatureCollection'; features:any[]; metadata:Record<string,unknown>};
 export type TrafficZone = {city:string; name:string; bounds:[number,number,number,number]; speed_factors:Record<string,number>};
-export type Config = {mock:boolean; source:string; modes:string[]; routing_ready:boolean;
+export type Config = {mock:boolean; source:string; modes:string[]; routing_ready:boolean; routing_notice?:string; default_traffic_profile?:string;
  traffic?:{source:string; profiles:Record<string,string>; zones:TrafficZone[]}};
 export type Matrix = {pairs:Pair[]; source:string; traffic_profile?:string; traffic_source?:string};
 

@@ -6,6 +6,8 @@ from backend.main import app
 @pytest.fixture(autouse=True)
 def enable_mock(monkeypatch):
     monkeypatch.setattr('backend.main.MOCK_ENABLED', True)
+    monkeypatch.setattr('backend.main.LOCAL_ROADS', False)
+    monkeypatch.setattr('backend.main.MODES', ['driving', 'walking', 'cycling'])
 
 c=TestClient(app)
 LOC=[dict(location_id=x,latitude=14.6+i*.01,longitude=121+i*.01) for i,x in enumerate('ABCDEF')]

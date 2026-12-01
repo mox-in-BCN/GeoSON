@@ -1,6 +1,7 @@
 """Stateless, local geographic clustering and a fixed approved routing gateway."""
 import math
 import os
+from importlib.util import find_spec
 from itertools import combinations
 from pathlib import Path
 from typing import Literal
@@ -15,10 +16,13 @@ from pydantic import BaseModel, Field
 
 app = FastAPI(title='GeoStudy', version='1.0.0')
 ROUTING_URL = os.getenv('ROUTING_URL', '').rstrip('/')
+BUNDLED_ROADS = Path(__file__).with_name('data') / 'metro-roads.osm.pbf'
+MOCK_ENABLED = os.getenv('GEOSON_ENABLE_MOCK') == '1'
 OSM_PATHS = tuple(p.strip() for p in os.getenv('GEOSON_OSM_FILES', '').split(',') if p.strip())
+if not OSM_PATHS and not MOCK_ENABLED:
+    OSM_PATHS = (str(BUNDLED_ROADS),)
 LOCAL_ROADS = bool(OSM_PATHS and not ROUTING_URL)
 TRAFFIC_FILE = os.getenv('GEOSON_TRAFFIC_FILE', str(Path(__file__).with_name('traffic_profiles.json')))
-MOCK_ENABLED = os.getenv('GEOSON_ENABLE_MOCK') == '1'
 SOURCE = (os.getenv('ROUTING_SOURCE', 'Approved internal service') if ROUTING_URL
           else 'Local OpenStreetMap roads' if LOCAL_ROADS else 'Local synthetic mock')
 MODES = [s.strip() for s in os.getenv('ROUTING_MODES', 'driving,walking,cycling').split(',') if s.strip()]
@@ -74,8 +78,13 @@ def config():
     result = dict(source=SOURCE, mock=not bool(ROUTING_URL or LOCAL_ROADS), modes=MODES,
                   routing_ready=bool(ROUTING_URL or LOCAL_ROADS or MOCK_ENABLED))
     if LOCAL_ROADS:
+        if not all(find_spec(name) for name in ('osmium', 'shapely')):
+            result.update(routing_ready=False, routing_notice='Install the updated Python dependencies with pip install -r requirements.lock.')
+        elif not all(Path(path).is_file() for path in OSM_PATHS):
+            result.update(routing_ready=False, routing_notice='Road data is missing. Update the checkout or check GEOSON_OSM_FILES.')
         try:
             result['traffic'] = traffic(TRAFFIC_FILE)
+            result['default_traffic_profile'] = ('pm_peak' if 'pm_peak' in result['traffic']['profiles'] else 'baseline')
         except (OSError, ValueError, KeyError, TypeError):
             raise HTTPException(503, 'Check the local traffic profile file.')
     return result
