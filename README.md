@@ -19,11 +19,16 @@ GeoSON runs on your computer and opens in a web browser. You enter a few setup c
 
 You only need to install these once. Close and reopen any Command Prompt windows after installing them.
 
-**2. Download GeoSON and open Command Prompt**
+**2. Get a complete copy of GeoSON**
 
-1. Sign in to GitHub with an account that has access to the private GeoSON repository. Click **Code → Download ZIP**. [GeoSON on GitHub](https://github.com/mox-in-BCN/GeoSON)
-2. In File Explorer, right-click the downloaded ZIP and choose **Extract All**. Open the extracted folder that contains `README.md` and `package.json`. It may be called `GeoSON-main`.
-3. Click the **address bar** at the top of that File Explorer window, type `cmd`, and press **Enter**. This opens Command Prompt in the correct folder.
+You can set up GeoSON from a ZIP file using only your browser and File Explorer. Choose the option that applies to you.
+
+- **You have access to the private repository.** Open GeoSON in your browser, sign in to GitHub, and click **Code → Download ZIP**. [GeoSON on GitHub](https://github.com/mox-in-BCN/GeoSON)
+- **You do not have a GitHub account or repository access.** Ask a colleague who has access to download the same ZIP and share it through your office’s approved file-sharing channel. Save that ZIP to your computer.
+
+In File Explorer, right-click the ZIP and select **Extract All**. Keep the entire extracted folder together because it includes the road data and the files needed to run GeoSON. Open the extracted folder that contains `README.md` and `package.json`. It may be inside an outer folder and may be named `GeoSON-main`.
+
+Click the **address bar** at the top of that File Explorer window, type `cmd`, and press **Enter**. This opens Command Prompt in the correct folder. Continue with step 3 below. Your local copy runs without a GitHub sign-in.
 
 If your office already uses Git, open Command Prompt from the folder where you want to keep GeoSON and run the two commands below. GitHub may ask you to sign in.
 
@@ -61,13 +66,13 @@ Press **Ctrl+C** in the Command Prompt window running GeoSON to stop it. To reop
 **Update GeoSON**
 
 - To update a Git clone, stop GeoSON, run `git pull` in that folder, then run the lines in step 3 starting with the package installation command.
-- To update a ZIP copy, download and extract the new ZIP to a separate folder and repeat setup there. Save any study exports you want to keep before refreshing or restarting.
+- To update a ZIP copy, download or request the latest ZIP, extract it to a separate folder, and repeat setup there. Save any study exports you want to keep before refreshing or restarting.
 
 If Command Prompt does not recognize `py`, try `python --version`. If it reports Python 3.12, use `python -m venv .venv` for the first line. If `npm` is unavailable, reopen Command Prompt after installing Node.js and check with `node --version`. If port 8001 is already in use, change the last line to `--port 8002` and open `http://127.0.0.1:8002`.
 
 ### Quickstart for macOS and Linux
 
-Install **Python 3.12** and **Node.js 22.12 or newer**. On Linux, include your distribution’s Python virtual environment package if it is installed separately. Download and extract GeoSON from GitHub as above. Open **Terminal**, type `cd ` with a space, drag the GeoSON folder into the window, and press **Enter**. You can also enter the folder path in quotes, for example `cd "$HOME/Downloads/GeoSON-main"`. [Python downloads](https://www.python.org/downloads/) · [Node.js downloads](https://nodejs.org/en/download)
+Install **Python 3.12** and **Node.js 22.12 or newer**. On Linux, include your distribution’s Python virtual environment package if it is installed separately. Download or obtain the complete GeoSON ZIP as described above and extract it. Open **Terminal**, type `cd ` with a space, drag the GeoSON folder into the window, and press **Enter**. You can also enter the folder path in quotes, for example `cd "$HOME/Downloads/GeoSON-main"`. [Python downloads](https://www.python.org/downloads/) · [Node.js downloads](https://nodejs.org/en/download)
 
 Run these lines one at a time.
 
