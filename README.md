@@ -95,11 +95,13 @@ SM02,SM01,38
 
 Select the table's travel mode before import. Each direction needs its own record. Empty or absent values are **unknown**, not zero. Negative/nonnumeric times, unknown IDs and duplicate directed pairs are rejected. Changing travel mode clears the old matrix.
 
-The grouping rule is shown beside **Candidate geographic clusters**: link two locations when **both directed travel times are at or below the threshold**, then group all connected locations. Isolated locations remain visible. The UI threshold ranges from 1–60 minutes; the API accepts thresholds up to 240.
+In **Travel-time analysis**, generate a road-network matrix or upload directed travel times. **Complete linkage** is selected by default. It uses the slower of the two directed times for each pair and merges the two closest groups whose slowest cross-group pair is within the threshold. Every pair in a resulting group has known travel times within the threshold in both directions. For a given matrix, changing the method or threshold recomputes the groups immediately. Catchment polygons are optional and their controls are collapsed by default.
 
-Click a cluster card to inspect its members, connecting links and nonlinked member pairs. **Intermediate links** flags a group connected through other members when some pairs exceed the threshold or have unknown times. **Data checks** lists missing directions and asymmetric threshold crossings.
+**Connected components** remains available in the method selector. It groups every chain of mutual links and can include members farther apart than the threshold. Missing times remain unknown in either method. Single locations remain visible. The UI threshold ranges from 1–60 minutes. The API accepts thresholds up to 240 and retains connected components for clients that omit the method.
 
-The separate synthetic edge-case fixture (`examples/locations-edge-cases.csv` with `examples/travel-times-edge-cases.csv`) at 20 minutes produces three groups: A–B–C, D–E, and isolated F. A–B takes 12/14 minutes; B–C takes 16/18; A–C takes 31/34. This chain is flagged. C–D takes 17/26 and does not link at 20 minutes. E–F is unknown in both directions. At 10 minutes the demo splits into six components; at 30 it merges into two.
+Click a cluster card to inspect its members, directed times and slowest pair, where all pairs are known and within threshold. In connected components, cards also list nonlinked member pairs. **Intermediate links** flags a group connected through other members when some pairs exceed the threshold or have unknown times. **Data checks** lists missing directions and asymmetric threshold crossings.
+
+In **Connected components**, the separate synthetic edge-case fixture (`examples/locations-edge-cases.csv` with `examples/travel-times-edge-cases.csv`) at 20 minutes produces three groups: A–B–C, D–E, and isolated F. A–B takes 12/14 minutes; B–C takes 16/18; A–C takes 31/34. This chain is flagged. C–D takes 17/26 and does not link at 20 minutes. E–F is unknown in both directions. At 10 minutes the demo splits into six components; at 30 it merges into two.
 
 ### Catchments
 
@@ -115,11 +117,11 @@ A travel-time table supports clustering but cannot reconstruct polygons. Drawing
 - Pairwise CSV: every nonself directed pair, including unknown pairs, times/status and metadata.
 - Generated catchment GeoJSON: WGS84 polygons and generation metadata, including per-feature synthetic status.
 
-Metadata includes threshold, travel mode, catchment direction, both-directions grouping rule and routing source. Exports from local road routing also record the traffic scenario and its source. GeoJSON retains its own generation settings. CSV formula-like values are escaped for safer spreadsheet opening. Downloaded files are saved by your browser.
+Metadata includes threshold, travel mode, catchment direction, clustering method, grouping rule and routing source. Exports from local road routing also record the traffic scenario and its source. GeoJSON retains its own generation settings. CSV formula-like values are escaped for safer spreadsheet opening. Downloaded files are saved by your browser.
 
 ## Route locally with OpenStreetMap
 
-The standard install loads the bundled road extract automatically. **Weekday PM peak** and the **Traffic zones** layer are selected when the app opens. Switch to **Baseline road speeds** to route without slowdown factors and turn off **Traffic zones** to hide the corridor outlines. The app loads the road graph on the first routing request. A full travel-time matrix can take a few minutes, depending on the number of locations and the computer. See the [bundled road data notice](backend/data/README.md) for source and coverage.
+The standard install loads the bundled road extract automatically. **Weekday PM peak** is selected when the app opens. Switch to **Baseline road speeds** to route without slowdown factors. Turn on **Traffic zones** under Map layers to see the corridor outlines. The app loads the road graph on the first routing request. A full travel-time matrix can take a few minutes, depending on the number of locations and the computer. See the [bundled road data notice](backend/data/README.md) for source and coverage.
 
 To replace or update the bundled snapshot, download the [Philippines OSM extract from Geofabrik](https://download.geofabrik.de/asia/philippines.html). For faster loading, use [Osmium Tool](https://osmcode.org/osmium-tool/) to clip it to three regions, keeping complete ways:
 

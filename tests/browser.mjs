@@ -30,6 +30,10 @@ try{
  await page.locator('input[type=file]').setInputFiles('examples/locations-edge-cases.csv');
  await page.getByRole('button',{name:'Map 6 valid locations'}).click();
  await page.getByRole('button',{name:'Generate travel times',exact:true}).click();
+ await wait(async()=>await page.locator('.clustercard').count()===4);
+ assert.match(await page.locator('.resultintro').innerText(),/Complete linkage/);
+ assert.match(await page.locator('.clustercards').innerText(),/Slowest pair: 14.0 min/);
+ await page.getByLabel('Clustering method').selectOption('connected');
  await wait(async()=>await page.locator('.clustercard').count()===3);
  assert.match(await page.locator('.clustercards').innerText(),/Intermediate links/);
  await page.locator('.clustercard').first().click();
@@ -45,6 +49,7 @@ try{
  await page.getByLabel('Cluster threshold',{exact:true}).fill('20');
  await wait(async()=>await page.locator('.clustercard').count()===3);
  await page.locator('.locationlist .location').filter({hasText:'Santa Mesa'}).locator('input').check();
+ await page.getByText('Catchment layers',{exact:true}).click();
  await page.getByRole('button',{name:'Generate catchments',exact:true}).click();
  await page.waitForFunction(()=>document.querySelectorAll('.layerchips button').length===3);
  await page.locator('.layerchips button').first().click();
@@ -105,5 +110,5 @@ try{
  await page.screenshot({path:'test-results/mobile.png',fullPage:true});
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
- console.log('PASS: full mock workflow, imports/correction/exclusion, asymmetric/missing/chain/isolation, split/merge, catchment layers/direction, exports, mobile, no external requests.');
+ console.log('PASS: full mock workflow, complete linkage, imports/correction/exclusion, asymmetric/missing/chain/isolation, split/merge, catchment layers/direction, exports, mobile, no external requests.');
 }finally{await browser.close();}

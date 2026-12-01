@@ -76,3 +76,27 @@ def test_approved_adapter_stub(monkeypatch):
     async def bad(endpoint,r): return {'pairs':[{'origin_id':'A','destination_id':'B','travel_time_minutes':-5}]}
     monkeypatch.setattr(m,'internal',bad)
     assert c.post('/api/matrix',json=data).status_code==502
+
+
+def test_complete_linkage_uses_slower_direction_and_prevents_chaining():
+    pairs = [
+        {'origin_id': a, 'destination_id': b, 'travel_time_minutes': minutes}
+        for a, b, minutes in [
+            ('A', 'B', 12), ('B', 'A', 14), ('B', 'C', 16), ('C', 'B', 18),
+            ('A', 'C', 19), ('C', 'A', 34), ('C', 'D', 5),
+        ]
+    ]
+    request = dict(locations=LOC[:4], pairs=pairs, threshold=20, clustering_method='complete')
+    result = c.post('/api/clusters', json=request).json()
+    assert [group['members'] for group in result['clusters']] == [['A', 'B'], ['C'], ['D']]
+    assert result['clusters'][0]['max_pair_minutes'] == 14
+    assert len(result['links']) == 1
+    assert result['asymmetric_pairs'][0]['a'] == 'A'
+    assert any(pair['directions'] == ['D → C'] for pair in result['missing_pairs'])
+    assert result['metadata']['clustering_method'] == 'complete'
+
+    request['threshold'] = 34
+    merged = c.post('/api/clusters', json=request).json()
+    assert [group['members'] for group in merged['clusters']] == [['A', 'B', 'C'], ['D']]
+    assert merged['clusters'][0]['max_pair_minutes'] == 34
+    assert merged['clusters'][0]['indirect_pairs'] == []

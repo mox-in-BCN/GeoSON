@@ -7,3 +7,5 @@
 .firmcolors{margin:8px 0 12px}.firmcolors summary{cursor:pointer}.firmcolors label{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 0}.firmcolors input{width:34px;height:23px;padding:1px;cursor:pointer}
 
 .trafficbox{border:1px dashed #b85d23;background:#f1d9c6}
+
+summary.sectionlabel{cursor:pointer;text-transform:uppercase}

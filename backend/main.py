@@ -11,6 +11,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 
+from .complete_linkage import complete_linkage
 from .road_network import load_network, traffic
 from pydantic import BaseModel, Field
 
@@ -29,6 +30,7 @@ MODES = [s.strip() for s in os.getenv('ROUTING_MODES', 'driving,walking,cycling'
 if LOCAL_ROADS:
     MODES = ['driving']
 RULE = 'Link when both directed travel times are within the threshold; group connected components.'
+COMPLETE_RULE = 'Complete linkage using the slower direction; every pair in a cluster must be known and within the threshold both ways.'
 
 
 class Location(BaseModel):
@@ -54,6 +56,7 @@ class Study(BaseModel):
     direction: Literal['from', 'to'] = 'from'
     selected_ids: list[str] = Field(default_factory=list)
     pair_source: str = 'Uploaded travel-time table'
+    clustering_method: Literal['complete', 'connected'] = 'connected'
     traffic_profile: str = Field(default='baseline', max_length=60)
 
     def check(self):
@@ -70,7 +73,9 @@ class Study(BaseModel):
 def metadata(r, source):
     return dict(threshold_minutes=r.threshold, thresholds_minutes=r.thresholds,
                 travel_mode=r.mode, catchment_direction=r.direction,
-                direction_rule='both directions', grouping_rule=RULE, routing_source=source)
+                direction_rule='both directions', clustering_method=r.clustering_method,
+                grouping_rule=COMPLETE_RULE if r.clustering_method == 'complete' else RULE,
+                routing_source=source)
 
 
 @app.get('/api/config')
@@ -152,28 +157,42 @@ def clusters(r: Study):
             neighbors[a].add(b)
             neighbors[b].add(a)
             links.append(link)
-    seen, groups = set(), []
-    for root in ids:
-        if root in seen:
-            continue
-        stack, members = [root], []
-        seen.add(root)
-        while stack:
-            node = stack.pop()
-            members.append(node)
-            for other in sorted(neighbors[node]):
-                if other not in seen:
-                    seen.add(other)
-                    stack.append(other)
-        members.sort(key=ids.index)
+    if r.clustering_method == 'complete':
+        partitions = complete_linkage(ids, times, r.threshold)
+    else:
+        seen, partitions = set(), []
+        for root in ids:
+            if root in seen:
+                continue
+            stack, members = [root], []
+            seen.add(root)
+            while stack:
+                node = stack.pop()
+                members.append(node)
+                for other in sorted(neighbors[node]):
+                    if other not in seen:
+                        seen.add(other)
+                        stack.append(other)
+            partitions.append(sorted(members, key=ids.index))
+
+    link_by_pair = {frozenset((link['a'], link['b'])): link for link in links}
+    groups = []
+    for members in partitions:
+        group_links = []
         indirect = []
         for a, b in combinations(members, 2):
+            link = link_by_pair.get(frozenset((a, b)))
+            if link is not None:
+                group_links.append(link)
             ab, ba = times.get((a, b)), times.get((b, a))
             if ab is None or ba is None or max(ab, ba) > r.threshold:
                 indirect.append(dict(a=a, b=b, reason='unknown pair' if ab is None or ba is None else 'exceeds threshold'))
         groups.append(dict(id=len(groups)+1, members=members, isolated=len(members)==1,
-                           indirect_pairs=indirect, links=[l for l in links if l['a'] in members and l['b'] in members]))
-    return dict(clusters=groups, links=links, missing_pairs=missing, asymmetric_pairs=asymmetric,
+                           indirect_pairs=indirect, links=group_links,
+                           max_pair_minutes=max((max(link['outbound'], link['inbound']) for link in group_links), default=None)
+                           if not indirect else None))
+    displayed_links = [link for group in groups for link in group['links']] if r.clustering_method == 'complete' else links
+    return dict(clusters=groups, links=displayed_links, missing_pairs=missing, asymmetric_pairs=asymmetric,
                 metadata=metadata(r, r.pair_source))
 
 
@@ -181,7 +200,7 @@ async def internal(endpoint, r):
     headers = {'Authorization': f'Bearer {os.environ["ROUTING_TOKEN"]}'} if os.getenv('ROUTING_TOKEN') else {}
     try:
         async with httpx.AsyncClient(timeout=90, follow_redirects=False) as client:
-            response = await client.post(f'{ROUTING_URL}/{endpoint}', json=r.model_dump(exclude={'traffic_profile'}), headers=headers)
+            response = await client.post(f'{ROUTING_URL}/{endpoint}', json=r.model_dump(exclude={'traffic_profile', 'clustering_method'}), headers=headers)
             response.raise_for_status()
             data = response.json()
             if not isinstance(data, dict):
