@@ -6,20 +6,14 @@ from collections import defaultdict
 from functools import lru_cache
 from pathlib import Path
 
+from .traffic import inside, validate_regions
+
 REGIONS = [(120.65, 14.15, 121.45, 15.02), (123.55, 9.83, 124.18, 10.87),
            (125.18, 6.72, 125.87, 7.52)]
 # Approximate speeds, capped by OSM maxspeed when tagged. Units: km/h.
 ROAD_SPEED = dict(motorway=85, trunk=55, primary=40, secondary=32, tertiary=28,
                   unclassified=22, residential=20, living_street=10, service=12)
 ROAD_SPEED.update({road + '_link': min(speed, 30) for road, speed in list(ROAD_SPEED.items())[:5]})
-ARTERIALS = {'trunk', 'primary', 'secondary', 'tertiary', 'trunk_link', 'primary_link',
-             'secondary_link', 'tertiary_link'}
-
-
-def inside(point, bounds):
-    x, y = point
-    west, south, east, north = bounds
-    return west <= x <= east and south <= y <= north
 
 
 def distance(a, b):
@@ -36,6 +30,7 @@ def traffic(path):
         for profile, factor in zone['speed_factors'].items():
             if profile not in data['profiles'] or not 0 < factor <= 1:
                 raise ValueError('Invalid traffic speed factor.')
+    validate_regions(data)
     return data
 
 
@@ -77,9 +72,9 @@ class RoadNetwork:
                         self.street_nodes.update((a.ref, b.ref))
                     minutes = distance(start, end) * .06 / speed
                     if oneway != '-1':
-                        self.link(a.ref, b.ref, minutes, road)
+                        self.link(a.ref, b.ref, minutes, road, speed)
                     if oneway in ('-1', 'no', '0', 'false') or (oneway is None and not implicit):
-                        self.link(b.ref, a.ref, minutes, road)
+                        self.link(b.ref, a.ref, minutes, road, speed)
         if not self.points:
             raise ValueError('No supported roads found in the configured OSM extracts.')
         for edges in (self.forward, self.reverse):
@@ -88,9 +83,9 @@ class RoadNetwork:
         for node, (x, y) in self.points.items():
             self.bins[math.floor(x*100), math.floor(y*100)].append(node)
 
-    def link(self, start, end, minutes, road):
-        self.forward[start].append((end, minutes, road))
-        self.reverse[end].append((start, minutes, road))
+    def link(self, start, end, minutes, road, speed):
+        self.forward[start].append((end, minutes, road, speed))
+        self.reverse[end].append((start, minutes, road, speed))
 
     def snap(self, location):
         point = location.longitude, location.latitude
@@ -107,16 +102,20 @@ class RoadNetwork:
             return node
         return None
 
-    def edge_minutes(self, start, end, minutes, road, zones):
-        if road not in ARTERIALS or not zones:
-            return minutes
-        a, b = self.points[start], self.points[end]
-        midpoint = ((a[0]+b[0])/2, (a[1]+b[1])/2)
-        factor = min((factor for bounds, factor in zones if inside(midpoint, bounds)), default=1)
-        return minutes / factor
-
-    def search(self, origin, zones, reverse=False, cutoff=math.inf, targets=None):
+    def weighted_neighbors(self, costs, reverse=False):
         edges = self.reverse if reverse else self.forward
+
+        # A matrix visits the same streets from many origins. Reuse scenario weights.
+        @lru_cache(maxsize=200_000)
+        def neighbors(node):
+            start = self.points[node]
+            return tuple(
+                (end, costs.travel_minutes(start, self.points[end], minutes, road, speed))
+                for end, minutes, road, speed in edges.get(node, ())
+            )
+        return neighbors
+
+    def search(self, origin, neighbors, cutoff=math.inf, targets=None):
         best = {origin: 0.0}
         queue = [(0.0, origin)]
         remaining = None if targets is None else set(targets)
@@ -128,30 +127,31 @@ class RoadNetwork:
                 remaining.discard(node)
                 if not remaining:
                     break
-            for end, minutes, road in edges.get(node, ()):
-                arrival = elapsed + self.edge_minutes(node, end, minutes, road, zones)
+            for end, minutes in neighbors(node):
+                arrival = elapsed + minutes
                 if arrival <= cutoff and arrival < best.get(end, math.inf):
                     best[end] = arrival
                     heapq.heappush(queue, (arrival, end))
         return best
 
-    def matrix(self, locations, zones):
+    def matrix(self, locations, costs):
         snapped = {p.location_id: self.snap(p) for p in locations}
         targets = set(snapped.values()) - {None}
+        neighbors = self.weighted_neighbors(costs)
         for origin, node in snapped.items():
-            reached = self.search(node, zones, targets=targets) if node is not None else {}
+            reached = self.search(node, neighbors, targets=targets) if node is not None else {}
             for destination, end in snapped.items():
                 if origin != destination:
                     yield dict(origin_id=origin, destination_id=destination,
                                travel_time_minutes=reached.get(end))
 
-    def polygons(self, origin, thresholds, zones, reverse):
+    def polygons(self, origin, thresholds, costs, reverse):
         from shapely import MultiLineString, Point, union_all
         from shapely.affinity import scale
         from shapely.geometry import mapping
 
-        edges = self.reverse if reverse else self.forward
-        reached = self.search(origin, zones, reverse=reverse, cutoff=max(thresholds))
+        neighbors = self.weighted_neighbors(costs, reverse=reverse)
+        reached = self.search(origin, neighbors, cutoff=max(thresholds))
         x_scale = 111195 * math.cos(math.radians(self.points[origin][1]))
 
         def meters(node):
@@ -163,8 +163,8 @@ class RoadNetwork:
             for start, elapsed in reached.items():
                 if elapsed >= threshold:
                     continue
-                for end, minutes, road in edges.get(start, ()):
-                    fraction = min(1, (threshold-elapsed)/self.edge_minutes(start, end, minutes, road, zones))
+                for end, minutes in neighbors(start):
+                    fraction = min(1, (threshold-elapsed)/minutes)
                     ax, ay = meters(start)
                     bx, by = meters(end)
                     segments.append(((ax, ay), (ax+(bx-ax)*fraction, ay+(by-ay)*fraction)))

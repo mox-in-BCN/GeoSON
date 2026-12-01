@@ -9,3 +9,5 @@
 .trafficbox{border:1px dashed #b85d23;background:#f1d9c6}
 
 summary.sectionlabel{cursor:pointer;text-transform:uppercase}
+
+.traffic-assumptions{margin:8px 0 12px}.traffic-assumptions summary{cursor:pointer}.traffic-assumptions a{color:inherit;text-decoration:underline}

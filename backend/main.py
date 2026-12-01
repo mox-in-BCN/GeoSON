@@ -13,6 +13,7 @@ from starlette.concurrency import run_in_threadpool
 
 from .complete_linkage import complete_linkage
 from .road_network import load_network, traffic
+from .traffic import TrafficCosts, default_profile
 from pydantic import BaseModel, Field
 
 app = FastAPI(title='GeoStudy', version='1.0.0')
@@ -57,7 +58,7 @@ class Study(BaseModel):
     selected_ids: list[str] = Field(default_factory=list)
     pair_source: str = 'Uploaded travel-time table'
     clustering_method: Literal['complete', 'connected'] = 'connected'
-    traffic_profile: str = Field(default='baseline', max_length=60)
+    traffic_profile: str | None = Field(default=None, max_length=60)
 
     def check(self):
         ids = [p.location_id for p in self.locations]
@@ -89,7 +90,7 @@ def config():
             result.update(routing_ready=False, routing_notice='Road data is missing. Update the checkout or check GEOSON_OSM_FILES.')
         try:
             result['traffic'] = traffic(TRAFFIC_FILE)
-            result['default_traffic_profile'] = ('pm_peak' if 'pm_peak' in result['traffic']['profiles'] else 'baseline')
+            result['default_traffic_profile'] = default_profile(result['traffic'])
         except (OSError, ValueError, KeyError, TypeError):
             raise HTTPException(503, 'Check the local traffic profile file.')
     return result
@@ -101,15 +102,14 @@ def local_routing(r, catchments=False):
         network = load_network(OSM_PATHS)
     except (ImportError, OSError, ValueError, RuntimeError, KeyError, TypeError):
         raise HTTPException(503, 'Check the local OSM extracts, routing dependencies and traffic profile file.')
-    profile = r.traffic_profile
+    profile = default_profile(catalog) if r.traffic_profile is None else r.traffic_profile
     if profile != 'baseline' and profile not in catalog['profiles']:
         raise HTTPException(422, 'Unknown traffic profile.')
-    zones = [(z['bounds'], z['speed_factors'][profile]) for z in catalog['zones']
-             if profile in z['speed_factors']]
+    costs = TrafficCosts.from_catalog(catalog, profile)
     traffic_metadata = dict(traffic_profile=profile,
                             traffic_source=catalog['source'] if profile != 'baseline' else 'OSM tags and baseline speed assumptions')
     if not catchments:
-        return dict(pairs=list(network.matrix(r.locations, zones)), source=SOURCE, **traffic_metadata)
+        return dict(pairs=list(network.matrix(r.locations, costs)), source=SOURCE, **traffic_metadata)
     features = []
     for loc in r.locations:
         if loc.location_id not in r.selected_ids:
@@ -117,10 +117,16 @@ def local_routing(r, catchments=False):
         node = network.snap(loc)
         if node is None:
             raise HTTPException(422, f'No supported road within 500 m of {loc.location_id}. Check extract coverage.')
-        for threshold, polygon in network.polygons(node, r.thresholds, zones, r.direction == 'to'):
+        region = costs.region_at(network.points[node])
+        regional_metadata = {} if region is None else dict(
+            traffic_city=region.city,
+            traffic_urban_reference_kmh=region.urban_kmh,
+            traffic_motorway_cap_kmh=region.motorway_kmh,
+        )
+        for threshold, polygon in network.polygons(node, r.thresholds, costs, r.direction == 'to'):
             properties = dict(location_id=loc.location_id, threshold_minutes=threshold,
                               mode=r.mode, direction=r.direction, source=SOURCE, synthetic=False,
-                              **traffic_metadata)
+                              **traffic_metadata, **regional_metadata)
             features.append(dict(type='Feature', geometry=polygon, properties=properties))
     return dict(type='FeatureCollection', features=features,
                 metadata={**metadata(r, SOURCE), **traffic_metadata, 'road_buffer_meters': 100})

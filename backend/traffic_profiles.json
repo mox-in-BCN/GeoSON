@@ -1,17 +1,79 @@
 {
-  "source": "GeoSON illustrative corridor assumptions, version 1",
-  "profiles": {"am_peak": "Weekday AM peak", "pm_peak": "Weekday PM peak"},
+  "source": "GeoSON historical traffic scenarios v2 · TomTom 2025 and JICA Metro Cebu",
+  "profiles": {
+    "am_peak": "Weekday AM peak",
+    "pm_peak": "Weekday PM peak"
+  },
+  "regions": [
+    {
+      "city": "Metro Manila",
+      "bounds": [
+        120.65,
+        14.15,
+        121.45,
+        15.02
+      ],
+      "urban_kmh": {
+        "am_peak": 17.2,
+        "pm_peak": 13.8
+      },
+      "motorway_kmh": {
+        "am_peak": 50,
+        "pm_peak": 42
+      },
+      "basis": "TomTom 2025 Manila rush-hour averages used as urban reference speeds.",
+      "reference_url": "https://www.tomtom.com/traffic-index/city/manila/"
+    },
+    {
+      "city": "Cebu",
+      "bounds": [
+        123.55,
+        9.83,
+        124.18,
+        10.87
+      ],
+      "urban_kmh": {
+        "am_peak": 17,
+        "pm_peak": 14
+      },
+      "motorway_kmh": {
+        "am_peak": 50,
+        "pm_peak": 40
+      },
+      "basis": "Illustrative peak speeds informed by JICA’s 19.7 km/h 2017 network baseline and its corridor surveys.",
+      "reference_url": "https://openjicareport.jica.go.jp/pdf/1000039649.pdf#page=185"
+    },
+    {
+      "city": "Davao",
+      "bounds": [
+        125.18,
+        6.72,
+        125.87,
+        7.52
+      ],
+      "urban_kmh": {
+        "am_peak": 16.2,
+        "pm_peak": 12.8
+      },
+      "motorway_kmh": {
+        "am_peak": 48,
+        "pm_peak": 40
+      },
+      "basis": "TomTom 2025 Davao City rush-hour averages used as urban reference speeds.",
+      "reference_url": "https://www.tomtom.com/traffic-index/city/davao-city/"
+    }
+  ],
   "zones": [
-    {"city":"Metro Manila","name":"EDSA–Ortigas","bounds":[121.030,14.561,121.070,14.618],"speed_factors":{"am_peak":0.55,"pm_peak":0.45}},
-    {"city":"Metro Manila","name":"EDSA–Cubao and North Avenue","bounds":[121.023,14.610,121.064,14.664],"speed_factors":{"am_peak":0.55,"pm_peak":0.50}},
-    {"city":"Metro Manila","name":"C-5–Taguig and Pasig","bounds":[121.060,14.519,121.094,14.598],"speed_factors":{"am_peak":0.60,"pm_peak":0.52}},
-    {"city":"Metro Manila","name":"Commonwealth–Fairview","bounds":[121.046,14.660,121.090,14.738],"speed_factors":{"am_peak":0.60,"pm_peak":0.55}},
-    {"city":"Metro Manila","name":"Baclaran–Coastal Road approaches","bounds":[120.982,14.474,121.011,14.540],"speed_factors":{"am_peak":0.60,"pm_peak":0.55}},
-    {"city":"Cebu","name":"Cebu City–Mandaue corridor","bounds":[123.899,10.305,123.954,10.355],"speed_factors":{"am_peak":0.58,"pm_peak":0.50}},
-    {"city":"Cebu","name":"Mactan bridge approaches","bounds":[123.940,10.301,123.987,10.334],"speed_factors":{"am_peak":0.60,"pm_peak":0.55}},
-    {"city":"Cebu","name":"South Road–Talisay approaches","bounds":[123.824,10.241,123.882,10.294],"speed_factors":{"am_peak":0.60,"pm_peak":0.55}},
-    {"city":"Davao","name":"J.P. Laurel–Bajada and Lanang","bounds":[125.610,7.084,125.662,7.131],"speed_factors":{"am_peak":0.62,"pm_peak":0.55}},
-    {"city":"Davao","name":"Downtown–Matina crossings","bounds":[125.577,7.045,125.618,7.081],"speed_factors":{"am_peak":0.60,"pm_peak":0.53}},
-    {"city":"Davao","name":"MacArthur Highway–Talomo","bounds":[125.536,7.026,125.587,7.069],"speed_factors":{"am_peak":0.65,"pm_peak":0.58}}
+    {"city":"Metro Manila","name":"EDSA–Ortigas","bounds":[121.03,14.561,121.07,14.618],"speed_factors":{"am_peak":0.85,"pm_peak":0.76}},
+    {"city":"Metro Manila","name":"EDSA–Cubao and North Avenue","bounds":[121.023,14.61,121.064,14.664],"speed_factors":{"am_peak":0.87,"pm_peak":0.79}},
+    {"city":"Metro Manila","name":"C-5–Taguig and Pasig","bounds":[121.06,14.519,121.094,14.598],"speed_factors":{"am_peak":0.9,"pm_peak":0.82}},
+    {"city":"Metro Manila","name":"Commonwealth–Fairview","bounds":[121.046,14.66,121.09,14.738],"speed_factors":{"am_peak":0.9,"pm_peak":0.84}},
+    {"city":"Metro Manila","name":"Baclaran–Coastal Road approaches","bounds":[120.982,14.474,121.011,14.54],"speed_factors":{"am_peak":0.89,"pm_peak":0.82}},
+    {"city":"Cebu","name":"Cebu City–Mandaue corridor","bounds":[123.899,10.305,123.954,10.355],"speed_factors":{"am_peak":0.87,"pm_peak":0.79}},
+    {"city":"Cebu","name":"Mactan bridge approaches","bounds":[123.94,10.301,123.987,10.334],"speed_factors":{"am_peak":0.87,"pm_peak":0.81}},
+    {"city":"Cebu","name":"South Road–Talisay approaches","bounds":[123.824,10.241,123.882,10.294],"speed_factors":{"am_peak":0.9,"pm_peak":0.83}},
+    {"city":"Davao","name":"J.P. Laurel–Bajada and Lanang","bounds":[125.61,7.084,125.662,7.131],"speed_factors":{"am_peak":0.89,"pm_peak":0.81}},
+    {"city":"Davao","name":"Downtown–Matina crossings","bounds":[125.577,7.045,125.618,7.081],"speed_factors":{"am_peak":0.87,"pm_peak":0.79}},
+    {"city":"Davao","name":"MacArthur Highway–Talomo","bounds":[125.536,7.026,125.587,7.069],"speed_factors":{"am_peak":0.92,"pm_peak":0.85}}
   ]
 }

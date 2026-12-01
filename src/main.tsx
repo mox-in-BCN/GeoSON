@@ -86,7 +86,14 @@ function App() {
     <option value="baseline">Baseline road speeds</option>
     {Object.entries(config.traffic.profiles).map(([id,label])=><option key={id} value={id}>{label}</option>)}
    </select></label>
-   <p className="smallhint">{profile==='baseline'?'Uses OSM tags and baseline speed assumptions.':config.traffic.source}</p></>}
+   <p className="smallhint">{profile==='baseline'?'Uses road-class speeds and OSM limits.':config.traffic.source}</p>
+   {profile!=='baseline'&&!!config.traffic.regions?.length&&<details className="traffic-assumptions">
+    <summary>Regional speed assumptions</summary>
+    <p className="smallhint">Historical weekday estimates. The Traffic zones switch only controls the overlay.</p>
+    {config.traffic.regions.filter(region=>region.urban_kmh[profile]!==undefined).map(region=>
+     <p className="smallhint" key={region.city}><strong>{region.city}: {region.urban_kmh[profile]} km/h urban reference.</strong>
+      {' '}{region.basis} <a href={region.reference_url} target="_blank" rel="noreferrer">Source</a></p>)}
+   </details>}</>}
    {!config.routing_ready&&<p className="smallhint">{config.routing_notice??'Loading routing settings…'}</p>}
    <label className="fieldlabel">Clustering method<select value={clusteringMethod}
     onChange={e=>{setClusteringMethod(e.target.value==='complete'?'complete':'connected');setExpanded(null);}}>
@@ -94,7 +101,9 @@ function App() {
    </select></label>
    <div className="fieldlabel">Cluster threshold <strong className="thresholdvalue">{threshold} <small>min</small></strong></div><input aria-label="Cluster threshold" className="range" type="range" min="1" max="60" value={threshold} onChange={e=>setThreshold(Number(e.target.value))}/><div className="rangeticks"><span>1 min</span><span>30 min</span><span>60 min</span></div>
    <div className="rulemini"><Network size={14}/><span>{complete?<><strong>Every pair</strong> within {threshold} minutes<small>Uses the slower of the two directions.</small></>:<>Connected in <strong>both directions</strong><small>Locations link within {threshold} minutes each way.</small></>}</span></div><button className="secondary full" disabled={!config.routing_ready||busy||!locations.length} onClick={matrix}><Network size={14}/>{busy?'Working…':'Generate travel times'}</button><button className="textbutton full" onClick={()=>setModal('times')}>Or upload a travel-time table ↗</button>
-   <div className="divider"/><details><summary className="sectionlabel">Catchment layers <Layers size={14}/></summary><label className="fieldlabel">Thresholds in minutes<input aria-label="Catchment thresholds" value={thresholdText} onChange={e=>setThresholdText(e.target.value)}/></label><div className="segmented"><button className={direction==='from'?'chosen':''} onClick={()=>setDirection('from')}>From location</button><button className={direction==='to'?'chosen':''} onClick={()=>setDirection('to')}>To location</button></div><button className="primary full" disabled={!config.routing_ready||busy||!selectedValid.length} onClick={catchments}><Layers size={15}/> Generate catchments <ArrowRight size={15}/></button><p className="smallhint">{config.routing_ready&&(config.mock?'Mock catchments use synthetic shapes.':'Uses the same routing and traffic settings as travel-time analysis.')}</p></details>
+   <div className="divider"/><details><summary className="sectionlabel">Catchment layers <Layers size={14}/></summary><label className="fieldlabel">Thresholds in minutes<input aria-label="Catchment thresholds" value={thresholdText} onChange={e=>setThresholdText(e.target.value)}/></label><div className="segmented"><button className={direction==='from'?'chosen':''} onClick={()=>setDirection('from')}>From location</button><button className={direction==='to'?'chosen':''} onClick={()=>setDirection('to')}>To location</button></div><button className="primary full" disabled={!config.routing_ready||busy||!selectedValid.length} onClick={catchments}><Layers size={15}/> Generate catchments <ArrowRight size={15}/></button><p className="smallhint">{config.routing_ready&&(config.mock?'Mock catchments use synthetic shapes.':config.traffic
+    ? `Uses ${config.traffic.profiles[profile] ?? 'Baseline road speeds'} from Travel-time analysis.`
+    : 'Uses the configured routing service.')}</p></details>
   </div><div className="privacy"><ShieldCheck size={16}/><span>Your data stays in your workspace<small>Local analysis · No public routing requests</small></span></div></section>
   <section className="canvas"><div className="maparea"><StudyMap locations={locations} result={result} geo={geo} visible={visible} links={showLinks} catchments={showCatchments} nonce={fit} onSelect={id=>setSelected([id])} pinColor={pinColor} trafficZones={showTraffic?zones:[]} trafficProfile={profile}/>
    <div className="maptop"><div className="maptitle"><i/> Study map <span>LOCAL BASEMAP</span></div><button className="mapfit" onClick={()=>setFit(fit+1)}><LocateFixed size={15}/><span>Fit locations</span></button></div><div className="mapbadge">● {config.routing_ready?config.source:'Routing setup required'} <span>· {mode} · {threshold} min, both ways</span></div>

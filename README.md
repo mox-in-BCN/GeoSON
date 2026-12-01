@@ -137,7 +137,19 @@ In PowerShell, set `$env:GEOSON_OSM_FILES = 'manila.osm.pbf,cebu.osm.pbf,davao.o
 
 Both calculations use the same directed driving graph, including mapped one-way roads and common motor-vehicle access tags. Sites prefer a street node within 250 m to avoid snapping a mall centroid to an isolated parking aisle. Otherwise the engine uses the nearest supported road node within 500 m. Use verified vehicle access points for case work. Unreachable matrix pairs are unknown. Catchment polygons show a 100 m display buffer around reachable road segments, including partially reachable segments, and are limited by extract coverage. Local routing uses tagged speed limits where numeric, class speed assumptions, and optional slowdown factors. It approximates driving and does not account for turn restrictions, signal timing, incidents, or queue spillback.
 
-**Traffic scenario** lets you choose baseline speeds or a weekday morning or evening peak scenario. **Traffic zones** on the map shows the active scenario's corridor boxes. The stored assumptions in [backend/traffic_profiles.json](backend/traffic_profiles.json) cover selected arterial corridors in Metro Manila, Cebu and Davao. For example, a factor of 0.55 means an arterial segment whose midpoint is in the zone is modeled at 55% of its baseline speed. Where boxes overlap, the lowest factor applies. The supplied factors are illustrative and have not been calibrated against observed traffic. To use locally calibrated factors, copy that JSON, set its `source` to document your observations and time window, update the zones and factors, set `GEOSON_TRAFFIC_FILE` to the file path and restart. Compare estimates with independent trips by corridor, direction and time period before relying on them in a study.
+Choose **Weekday AM peak**, **Weekday PM peak**, or **Baseline road speeds** in **Travel-time analysis**. The selected time scenario feeds both the directed matrix and inbound/outbound catchments. PM peak is the default for the bundled catalog. In baseline mode, the engine uses road-class speeds and tagged speed limits.
+
+| Study region | AM urban reference | PM urban reference | Basis |
+| --- | ---: | ---: | --- |
+| Metro Manila | 17.2 km/h | 13.8 km/h | [TomTom Traffic Index 2025, Manila](https://www.tomtom.com/traffic-index/city/manila/) |
+| Cebu | 17.0 km/h | 14.0 km/h | Illustrative peak estimates informed by the 19.7 km/h 2017 network baseline and corridor surveys. [JICA Metro Cebu final report](https://openjicareport.jica.go.jp/pdf/1000039649.pdf#page=185) |
+| Davao | 16.2 km/h | 12.8 km/h | [TomTom Traffic Index 2025, Davao City](https://www.tomtom.com/traffic-index/city/davao-city/) |
+
+The urban reference speed sets an upper speed by road class throughout the study region. For example, primary roads use 110% of the reference and residential streets use 85%, subject to the baseline and mapped speed limit. The model uses separate assumed caps for expressways. In the stored arterial corridors, an additional speed factor applies after the regional cap. The lowest factor applies in overlaps. **Traffic zones** displays those corridors. Toggling that layer only changes the map display.
+
+The reported TomTom values are network aggregates. The road-class factors, expressway caps and additional corridor adjustments are modeling assumptions. Cebu uses older survey evidence and its AM and PM values are illustrative. These are historical scenarios with no live incidents, queues, turn delays or observed segment speeds. For a particular case, compare estimates with independent trips by corridor, direction and time period. To tune the model, copy [backend/traffic_profiles.json](backend/traffic_profiles.json), document your observations in `source`, update the `regions` speeds and `zones` factors, set `GEOSON_TRAFFIC_FILE` and restart. Existing catalogs with corridor factors only continue to work.
+
+Catchment GeoJSON includes the scenario and source along with the applicable region and reference speeds for each origin. Its polygon is a display buffer around road segments reachable within the scenario's travel time.
 
 ## Connect an approved routing backend
 

@@ -28,7 +28,7 @@ export default function StudyMap({locations,result,geo,visible,links,catchments,
   {trafficZones.map(({name,city,bounds:[west,south,east,north],speed_factors})=>
    <Rectangle key={city+name} bounds={[[south,west],[north,east]]}
     pathOptions={{color:'#b85d23',weight:2,dashArray:'4 4',fillOpacity:.20}}>
-    <Tooltip>{city} · {name} · {trafficProfile==='baseline'?'Baseline speeds, no zone adjustment':Math.round((1-speed_factors[trafficProfile])*100)+'% modeled arterial speed reduction'}</Tooltip>
+    <Tooltip>{city} · {name} · {trafficProfile==='baseline'?'Baseline speeds, no zone adjustment':Math.round((1-speed_factors[trafficProfile])*100)+'% corridor speed reduction'}</Tooltip>
    </Rectangle>)}
   {catchments&&geo?.features.filter(f=>visible.includes(f.properties.threshold_minutes)).map((f,i)=><GeoJSON key={JSON.stringify(f)+i} data={f as GeoJsonObject} style={{color:'#278d76',weight:1.5,fillColor:'#2a9a80',fillOpacity:.08}}><Tooltip>{f.properties.location_id} · {f.properties.threshold_minutes} min · {f.properties.mode} · {f.properties.direction} location</Tooltip></GeoJSON>)}
   {links&&result?.links.map(link=>{const a=find(link.a),b=find(link.b);return a&&b?<Polyline key={link.a+link.b} positions={[[a.latitude,a.longitude],[b.latitude,b.longitude]]} pathOptions={{color:color(a.location_id),weight:2.5,dashArray:'6 7',opacity:.8}}><Tooltip>{link.a} ↔ {link.b}: {link.outbound}/{link.inbound} min</Tooltip></Polyline>:null;})}
