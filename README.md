@@ -126,11 +126,11 @@ Open **Data & validation**, choose a **Sample dataset**, and select **Download s
 | Metro Manila malls (default) | [locations.csv](examples/locations.csv) |
 | Metro Cebu malls | [metro-cebu-malls.csv](examples/metro-cebu-malls.csv) |
 | Davao City malls | [davao-city-malls.csv](examples/davao-city-malls.csv) |
-| NCR condominiums from major developers (82 sites) | [ncr-condominiums.csv](examples/ncr-condominiums.csv) |
+| NCR condominiums from major developers (97 sites) | [ncr-condominiums.csv](examples/ncr-condominiums.csv) |
 | NCR supermarkets, hypermarkets, and warehouse clubs (81 branches) | [ncr-supermarkets.csv](examples/ncr-supermarkets.csv) |
 | NCR hospitals, Levels 1–3 | [ncr-hospitals.csv](examples/ncr-hospitals.csv) |
 
-These are curated examples for testing the map and analysis. The condo sample includes four developments at Vertis North, 23 SMDC developments, and Robinsons Land sites in Pasig including The Sapphire Bloc, The Pearl Place, East of Galleria, and Acacia Escalades. A mapped condo pin represents a development. Confirm its turnover and occupancy for the study date.
+These are curated examples for testing the map and analysis. The condo sample includes four developments at Vertis North, 23 SMDC developments, Robinsons Land sites in Pasig such as The Sapphire Bloc, The Pearl Place, East of Galleria, and Acacia Escalades, seven Empire East developments, and eight Century Properties developments. The sources CSV links the developer’s public project pages for the Empire East and Century Properties additions. A mapped condo pin represents a development. Confirm its turnover and occupancy for the study date.
 
 The grocery CSV identifies supermarkets, hypermarkets, and warehouse clubs in its `store_type` column. It includes S&R and Landers, five Landmark locations, and expanded coverage for Puregold, SM, and WalterMart. The `firm` field uses developer or retail brand labels for display. Review ownership and control separately before grouping firms for a case.
 

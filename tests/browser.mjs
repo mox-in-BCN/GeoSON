@@ -38,6 +38,15 @@ try{
   await page.getByRole('button',{name:'Preview sample',exact:true}).click();
   await page.getByRole('button',{name:`Map ${count} valid locations`,exact:true}).waitFor();
   assert.match(await page.locator('.tableheading').innerText(),/0 flagged/);
+  if(filename==='ncr-condominiums.csv'){
+   await page.getByRole('button',{name:`Map ${count} valid locations`,exact:true}).click();
+   const search=page.getByRole('textbox',{name:'Find a location or firm'});
+   await search.fill('Empire East');
+   assert.equal(await page.locator('.locationlist .location').count(),7);
+   await search.fill('Century Properties');
+   assert.equal(await page.locator('.locationlist .location').count(),8);
+   await page.getByRole('button',{name:'Data & validation',exact:true}).click();
+  }
  }
  // Keep the intentionally synthetic chain fixture separate from real mall sample locations.
  await page.locator('input[type=file]').setInputFiles('examples/locations-edge-cases.csv');
