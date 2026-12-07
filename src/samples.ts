@@ -10,6 +10,6 @@ export const sampleDatasets = [
  {file:'metro-cebu-malls.csv', label:'Metro Cebu malls', csv:cebuMalls},
  {file:'davao-city-malls.csv', label:'Davao City malls', csv:davaoMalls},
  {file:'ncr-condominiums.csv', label:'NCR condominiums', csv:condominiums},
- {file:'ncr-supermarkets.csv', label:'NCR supermarkets and hypermarkets', csv:groceries},
+ {file:'ncr-supermarkets.csv', label:'NCR groceries and warehouse clubs', csv:groceries},
  {file:'ncr-hospitals.csv', label:'NCR hospitals (Levels 1–3)', csv:hospitals},
 ];

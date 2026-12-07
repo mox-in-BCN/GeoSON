@@ -126,13 +126,17 @@ Open **Data & validation**, choose a **Sample dataset**, and select **Download s
 | Metro Manila malls (default) | [locations.csv](examples/locations.csv) |
 | Metro Cebu malls | [metro-cebu-malls.csv](examples/metro-cebu-malls.csv) |
 | Davao City malls | [davao-city-malls.csv](examples/davao-city-malls.csv) |
-| NCR condominiums from major developers | [ncr-condominiums.csv](examples/ncr-condominiums.csv) |
-| NCR supermarkets and hypermarkets | [ncr-supermarkets.csv](examples/ncr-supermarkets.csv) |
+| NCR condominiums from major developers (82 sites) | [ncr-condominiums.csv](examples/ncr-condominiums.csv) |
+| NCR supermarkets, hypermarkets, and warehouse clubs (81 branches) | [ncr-supermarkets.csv](examples/ncr-supermarkets.csv) |
 | NCR hospitals, Levels 1–3 | [ncr-hospitals.csv](examples/ncr-hospitals.csv) |
 
-These are curated examples for testing the map and analysis. The property and grocery samples use developer or store group labels. The hospital sample uses the `firm` field to group pins by level and includes separate `hospital_level` and `classification_date` columns in the downloadable CSV. Hospital levels come from PhilHealth’s **30 September 2026 accreditation snapshot**. Confirm the classification for the relevant case date. [PhilHealth accredited facilities](https://www.philhealth.gov.ph/partners/providers/facilities/accredited/)
+These are curated examples for testing the map and analysis. The condo sample includes four developments at Vertis North, 23 SMDC developments, and Robinsons Land sites in Pasig including The Sapphire Bloc, The Pearl Place, East of Galleria, and Acacia Escalades. A mapped condo pin represents a development. Confirm its turnover and occupancy for the study date.
 
-Coordinates are approximate OpenStreetMap feature points, with one point per development, grocery branch, mall complex, or hospital campus. Use verified vehicle entrances when the precise route matters. [Cebu and Davao mall sources](examples/mall-coordinate-sources.csv) · [NCR sample sources](examples/ncr-sample-sources.csv) · [OpenStreetMap attribution](https://www.openstreetmap.org/copyright)
+The grocery CSV identifies supermarkets, hypermarkets, and warehouse clubs in its `store_type` column. It includes S&R and Landers, five Landmark locations, and expanded coverage for Puregold, SM, and WalterMart. The `firm` field uses developer or retail brand labels for display. Review ownership and control separately before grouping firms for a case.
+
+The hospital sample uses the `firm` field to group pins by level and includes separate `hospital_level` and `classification_date` columns in the downloadable CSV. Hospital levels come from PhilHealth’s **30 September 2026 accreditation snapshot**. Confirm the classification for the relevant case date. [PhilHealth accredited facilities](https://www.philhealth.gov.ph/partners/providers/facilities/accredited/)
+
+Coordinates are approximate OpenStreetMap feature points, with one point per development, grocery branch, mall complex, or hospital campus. Most added condo and grocery pins come from the 1 December 2026 Philippine-time Geofabrik snapshot. The sources CSV identifies representative towers and supermarket coordinates based on their host shopping complex. Use verified vehicle entrances when the precise route matters. [Cebu and Davao mall sources](examples/mall-coordinate-sources.csv) · [NCR sample sources](examples/ncr-sample-sources.csv) · [OpenStreetMap attribution](https://www.openstreetmap.org/copyright)
 
 ### Major mall sample
 
