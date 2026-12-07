@@ -8,7 +8,14 @@ This source was reconstructed from the original GeoStudy conversation after its 
 
 ## Run on your computer
 
+Choose the instructions for your operating system before copying any commands.
+
+- **Windows Command Prompt** → [Quickstart for Windows](#quickstart-for-windows)
+- **Mac Terminal or Linux terminal** → [Quickstart for macOS and Linux](#quickstart-for-macos-and-linux)
+
 ### Quickstart for Windows
+
+Using a Mac? Go straight to the [macOS and Linux quickstart](#quickstart-for-macos-and-linux).
 
 GeoSON runs on your computer and opens in a web browser. You enter a few setup commands in Windows **Command Prompt**. Any current browser such as Edge, Chrome or Firefox will work.
 
@@ -74,17 +81,19 @@ If Command Prompt does not recognize `py`, try `python --version`. If it reports
 
 Install **Python 3.12** and **Node.js 22.12 or newer**. On Linux, include your distribution’s Python virtual environment package if it is installed separately. Download or obtain the complete GeoSON ZIP as described above and extract it. Open **Terminal**, type `cd ` with a space, drag the GeoSON folder into the window, and press **Enter**. You can also enter the folder path in quotes, for example `cd "$HOME/Downloads/GeoSON-main"`. [Python downloads](https://www.python.org/downloads/) · [Node.js downloads](https://nodejs.org/en/download)
 
-Run these lines one at a time.
+Run these lines one at a time in Terminal. The macOS and Linux commands use `python3.12` and forward slashes.
 
 ```bash
-python3 -m venv .venv
+python3.12 -m venv .venv
 .venv/bin/python -m pip install -r requirements.lock
 npm ci
 npm run build
 .venv/bin/python -m uvicorn backend.main:app --host 127.0.0.1 --port 8001
 ```
 
-Use `python3.12` for the first line if `python3 --version` shows a different version and Python 3.12 is installed. When the server starts, open the same address in your browser. Press **Ctrl+C** to stop it and rerun the last line to restart it. You can also use `bash run.sh` to rebuild and start the app after setup. Follow the same Git or ZIP update steps with the macOS/Linux commands above. [Open GeoSON on this computer](http://127.0.0.1:8001)
+If Terminal cannot find `python3.12`, run `python3 --version`. If it reports Python 3.12, use `python3 -m venv .venv` for the first line. Otherwise install Python 3.12, reopen Terminal, and try again. If you see `zsh: command not found: py` or `zsh: command not found: .venvScriptspython.exe`, use the Mac Terminal commands above.
+
+When the server starts, open the same address in your browser. Press **Ctrl+C** to stop it and rerun the last line to restart it. You can also use `bash run.sh` to rebuild and start the app after setup. Follow the same Git or ZIP update steps with the macOS/Linux commands above. [Open GeoSON on this computer](http://127.0.0.1:8001)
 
 ### Frontend development
 
