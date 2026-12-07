@@ -2,11 +2,13 @@ import {useEffect,useMemo,useState} from 'react';
 import {CircleMarker,GeoJSON,ImageOverlay,Pane,TileLayer,Tooltip,useMap,useMapEvents} from 'react-leaflet';
 import L from 'leaflet';
 import type {FeatureCollection} from 'geojson';
+import regions from './basemap-regions.json';
 
-const MANILA = L.latLngBounds([14.35,120.7],[14.85,121.4]);
+const toBounds=([west,south,east,north]:number[])=>L.latLngBounds([south,west],[north,east]);
+const MANILA = toBounds(regions.manila);
 const DETAILS = [
- {name:'Cebu',url:'/basemap/cebu.svg',bounds:L.latLngBounds([9.83,123.55],[10.87,124.18])},
- {name:'Davao',url:'/basemap/davao.svg',bounds:L.latLngBounds([6.72,125.18],[7.52,125.87])},
+ {name:'Cebu',url:'/basemap/cebu.svg',bounds:toBounds(regions.cebu)},
+ {name:'Davao',url:'/basemap/davao.svg',bounds:toBounds(regions.davao)},
 ];
 
 type CountryMap = {

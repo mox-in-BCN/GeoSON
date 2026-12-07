@@ -22,7 +22,7 @@ function Fit({points,nonce}:{points:Location[];nonce:number}) {
 export default function StudyMap({locations,result,geo,visible,links,catchments,nonce,onSelect,pinColor,trafficZones,trafficProfile}:{locations:Location[];result:Result|null;geo:Geo|null;visible:number[];links:boolean;catchments:boolean;nonce:number;onSelect:(id:string)=>void;pinColor:(id:string)=>string;trafficZones:TrafficZone[];trafficProfile:string}) {
  const color=(id:string)=>colors[((result?.clusters.find(c=>c.members.includes(id))?.id||1)-1)%colors.length];
  const find=(id:string)=>locations.find(l=>l.location_id===id);
- return <MapContainer center={[14.6,121.025]} zoom={12} minZoom={4} maxZoom={18} zoomControl={false}>
+ return <MapContainer center={[14.6,121.025]} zoom={12} crs={L.CRS.EPSG3857} minZoom={4} maxZoom={18} zoomControl={false}>
   <Basemap/>
   <ZoomControl position="topright"/>
   <Fit points={locations} nonce={nonce}/>

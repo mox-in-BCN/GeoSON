@@ -252,7 +252,7 @@ Provide **directed minutes**, not seconds. Omit unknown/unreachable directions o
 
 Case data is held in browser memory and processed by the local Python server. It is not persisted by this app. Refreshing clears it and restores the demo. Coordinates are sent outside the local machine only when an approved routing gateway is explicitly configured. There is no analytics, cloud upload, public routing fallback or external runtime basemap request. Do not commit case data or secrets to this repository.
 
-The bundled offline basemap covers the Philippines with coastline, major roads and selected city labels. More detailed street layers appear in Metro Manila, Metro Cebu and Davao as you zoom in. The national overview provides context outside those areas. Routing coverage is still limited to the three bundled study regions. All basemap assets are served locally. [Map sources and rebuild instructions](public/basemap/README.md)
+The bundled offline basemap covers the Philippines with coastline, major roads and selected city labels. More detailed street layers appear in Metro Manila, Metro Cebu and Davao as you zoom in. The Cebu and Davao layers include OpenStreetMap shorelines, named major streets and selected building footprints. The **Methodology** panel lists the covered areas and coordinate system. The national overview provides context outside those areas. Routing coverage is still limited to the three bundled study regions. All basemap assets are served locally. [Map sources and rebuild instructions](public/basemap/README.md)
 
 This unauthenticated MVP binds to loopback. Shared deployment requires your organization's authentication and transport controls, and an approved routing service with appropriate retention practices.
 
