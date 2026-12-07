@@ -252,7 +252,7 @@ Provide **directed minutes**, not seconds. Omit unknown/unreachable directions o
 
 Case data is held in browser memory and processed by the local Python server. It is not persisted by this app. Refreshing clears it and restores the demo. Coordinates are sent outside the local machine only when an approved routing gateway is explicitly configured. There is no analytics, cloud upload, public routing fallback or external runtime basemap request. Do not commit case data or secrets to this repository.
 
-A fixed set of OpenStreetMap raster tiles for a fixed Metro Manila extent is bundled in `public/tiles`, with © OpenStreetMap contributors attribution. The interface reads them locally. Outside this extent, neutral map background still supports points and catchments; a worldwide offline basemap is not included. `scripts/bundle_basemap.py` documents a one-time fixed demo download and never accepts case coordinates. Do not run it at every launch. For broader coverage use licensed offline tiles or an approved internal tileserver, respecting the provider's terms.
+The bundled offline basemap covers the Philippines with coastline, major roads and selected city labels. More detailed street layers appear in Metro Manila, Metro Cebu and Davao as you zoom in. The national overview provides context outside those areas. Routing coverage is still limited to the three bundled study regions. All basemap assets are served locally. [Map sources and rebuild instructions](public/basemap/README.md)
 
 This unauthenticated MVP binds to loopback. Shared deployment requires your organization's authentication and transport controls, and an approved routing service with appropriate retention practices.
 

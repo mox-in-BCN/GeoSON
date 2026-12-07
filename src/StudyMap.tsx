@@ -1,9 +1,10 @@
 import {useEffect} from 'react';
-import {MapContainer,TileLayer,CircleMarker,Rectangle,Pane,Popup,Tooltip,Polyline,GeoJSON,useMap,ZoomControl} from 'react-leaflet';
+import {MapContainer,CircleMarker,Rectangle,Pane,Popup,Tooltip,Polyline,GeoJSON,useMap,ZoomControl} from 'react-leaflet';
 import L from 'leaflet';
 import type {GeoJsonObject} from 'geojson';
 import type {Geo,Location,Result,TrafficZone} from './model';
 import {colors} from './model';
+import Basemap from './Basemap';
 import 'leaflet/dist/leaflet.css';
 
 function Fit({points,nonce}:{points:Location[];nonce:number}) {
@@ -21,8 +22,8 @@ function Fit({points,nonce}:{points:Location[];nonce:number}) {
 export default function StudyMap({locations,result,geo,visible,links,catchments,nonce,onSelect,pinColor,trafficZones,trafficProfile}:{locations:Location[];result:Result|null;geo:Geo|null;visible:number[];links:boolean;catchments:boolean;nonce:number;onSelect:(id:string)=>void;pinColor:(id:string)=>string;trafficZones:TrafficZone[];trafficProfile:string}) {
  const color=(id:string)=>colors[((result?.clusters.find(c=>c.members.includes(id))?.id||1)-1)%colors.length];
  const find=(id:string)=>locations.find(l=>l.location_id===id);
- return <MapContainer center={[14.6,121.025]} zoom={12} zoomControl={false}>
-  <TileLayer url="/tiles/{z}/{x}/{y}.png" minNativeZoom={12} maxNativeZoom={12} maxZoom={18} bounds={[[14.35,120.7],[14.85,121.4]]} attribution='© OpenStreetMap contributors · Bundled demo basemap' errorTileUrl="/blank.svg"/>
+ return <MapContainer center={[14.6,121.025]} zoom={12} minZoom={4} maxZoom={18} zoomControl={false}>
+  <Basemap/>
   <ZoomControl position="topright"/>
   <Fit points={locations} nonce={nonce}/>
   {trafficZones.map(({name,city,bounds:[west,south,east,north],speed_factors})=>
