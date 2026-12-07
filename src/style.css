@@ -17,3 +17,5 @@ summary.sectionlabel{cursor:pointer;text-transform:uppercase}
 .leaflet-tooltip.basemap-place{border:0;background:transparent;box-shadow:none;color:#435853;font-size:10px;font-weight:600;padding:0 3px;text-shadow:0 0 3px #fff,0 0 2px #fff}.leaflet-tooltip.basemap-place::before{display:none}
 
 .method ul{padding-left:20px;margin:6px 0 12px;line-height:1.55}.method li+li{margin-top:4px}
+
+.samplepicker{display:flex;align-items:flex-end;flex-wrap:wrap;gap:8px;margin:12px 0}.samplepicker .fieldlabel{flex:1 1 220px;margin:0}.samplepicker .secondary{min-height:34px}

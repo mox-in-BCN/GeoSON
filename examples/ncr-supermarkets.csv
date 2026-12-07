@@ -1,0 +1,15 @@
+location_id,latitude,longitude,name,firm,store_type
+GRO01,14.536941,120.982035,SM Hypermarket Mall of Asia,SM,hypermarket
+GRO02,14.656444,121.032402,SM Hypermarket North EDSA,SM,hypermarket
+GRO03,14.618184,120.986184,SM Supermarket San Lazaro,SM,supermarket
+GRO04,14.590037,120.983180,SM Supermarket City Manila,SM,supermarket
+GRO05,14.591186,121.059350,Robinsons Supermarket Galleria,Robinsons,supermarket
+GRO06,14.565385,121.036727,The Marketplace Rockwell,Robinsons,supermarket
+GRO07,14.617726,121.014075,Puregold QI Central,Puregold,supermarket
+GRO08,14.588473,121.042082,Puregold Shaw,Puregold,supermarket
+GRO09,14.666863,121.071299,Puregold Commonwealth,Puregold,supermarket
+GRO10,14.552124,121.023535,Landmark Supermarket Makati,Landmark,supermarket
+GRO11,14.602512,121.047698,Unimart Greenhills,Unimart,supermarket
+GRO12,14.575203,121.062179,Unimart Capitol Commons,Unimart,supermarket
+GRO13,14.551082,121.056526,Metro Supermarket Market! Market!,Metro Retail,supermarket
+GRO14,14.551126,121.012980,WalterMart Supermarket Makati,WalterMart,supermarket

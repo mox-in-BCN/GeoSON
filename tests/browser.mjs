@@ -23,9 +23,22 @@ try{
  await wait(async()=>(await page.locator('.leaflet-tooltip').innerText()).includes('SM City Caloocan'));
  await page.getByRole('button',{name:'Data & validation',exact:true}).click();
  const sampleDownload=page.waitForEvent('download');
- await page.getByRole('button',{name:'Download mall sample CSV',exact:true}).click();
+ await page.getByRole('button',{name:'Download sample CSV',exact:true}).click();
  const sampleFile=await sampleDownload;await sampleFile.saveAs('test-results/mall-sample.csv');
  assert.equal(await fs.readFile('test-results/mall-sample.csv','utf8'),sampleCsv);
+ for (const filename of ['metro-cebu-malls.csv','davao-city-malls.csv','ncr-condominiums.csv','ncr-supermarkets.csv','ncr-hospitals.csv']) {
+  const csv=await fs.readFile('examples/'+filename,'utf8');
+  const count=csv.trim().split('\n').length-1;
+  await page.getByLabel('Sample dataset').selectOption(filename);
+  const pending=page.waitForEvent('download');
+  await page.getByRole('button',{name:'Download sample CSV',exact:true}).click();
+  const downloaded=await pending;
+  assert.equal(downloaded.suggestedFilename(),filename);
+  assert.equal(await fs.readFile(await downloaded.path(),'utf8'),csv);
+  await page.getByRole('button',{name:'Preview sample',exact:true}).click();
+  await page.getByRole('button',{name:`Map ${count} valid locations`,exact:true}).waitFor();
+  assert.match(await page.locator('.tableheading').innerText(),/0 flagged/);
+ }
  // Keep the intentionally synthetic chain fixture separate from real mall sample locations.
  await page.locator('input[type=file]').setInputFiles('examples/locations-edge-cases.csv');
  await page.getByRole('button',{name:'Map 6 valid locations'}).click();

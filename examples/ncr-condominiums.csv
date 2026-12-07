@@ -1,0 +1,17 @@
+location_id,latitude,longitude,name,firm
+CON01,14.563414,121.037956,One Rockwell,Rockwell
+CON02,14.585731,121.082076,The Grove by Rockwell,Rockwell
+CON03,14.533339,121.049587,The Florence,Megaworld
+CON04,14.608028,121.081556,Eastwood LeGrand,Megaworld
+CON05,14.562940,121.016987,The Lerato,Ayala Land
+CON06,14.576602,121.051632,Avida Towers Centera,Ayala Land
+CON07,14.562113,121.013785,The Rise Makati,Shang Properties
+CON08,14.563833,121.021782,Jazz Residences,SMDC
+CON09,14.573697,121.049168,Light Residences,SMDC
+CON10,14.659810,121.028078,Grass Residences,SMDC
+CON11,14.528134,121.063573,Rosewood Pointe,DMCI Homes
+CON12,14.569694,121.067076,Lumiere Residences,DMCI Homes
+CON13,14.563817,121.067948,Prisma Residences,DMCI Homes
+CON14,14.587414,121.062766,The Sapphire Bloc,Robinsons Land
+CON15,14.621001,121.020128,The Capital Towers,Federal Land
+CON16,14.419983,121.033068,The Levels,Filinvest

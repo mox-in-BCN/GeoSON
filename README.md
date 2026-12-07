@@ -117,9 +117,26 @@ Latitude must be within ±90 and longitude within ±180. Duplicate IDs flag ever
 
 The MVP supports 300 locations and file uploads up to 5 MB. Changing locations clears travel times and catchments to avoid reusing stale results.
 
+### Sample datasets
+
+Open **Data & validation**, choose a **Sample dataset**, and select **Download sample CSV** or **Preview sample**. Preview replaces the locations in the current study. Review the rows and choose **Map valid locations** to open the study map.
+
+| Sample | CSV |
+| --- | --- |
+| Metro Manila malls (default) | [locations.csv](examples/locations.csv) |
+| Metro Cebu malls | [metro-cebu-malls.csv](examples/metro-cebu-malls.csv) |
+| Davao City malls | [davao-city-malls.csv](examples/davao-city-malls.csv) |
+| NCR condominiums from major developers | [ncr-condominiums.csv](examples/ncr-condominiums.csv) |
+| NCR supermarkets and hypermarkets | [ncr-supermarkets.csv](examples/ncr-supermarkets.csv) |
+| NCR hospitals, Levels 1–3 | [ncr-hospitals.csv](examples/ncr-hospitals.csv) |
+
+These are curated examples for testing the map and analysis. The property and grocery samples use developer or store group labels. The hospital sample uses the `firm` field to group pins by level and includes separate `hospital_level` and `classification_date` columns in the downloadable CSV. Hospital levels come from PhilHealth’s **30 September 2026 accreditation snapshot**. Confirm the classification for the relevant case date. [PhilHealth accredited facilities](https://www.philhealth.gov.ph/partners/providers/facilities/accredited/)
+
+Coordinates are approximate OpenStreetMap feature points, with one point per development, grocery branch, mall complex, or hospital campus. Use verified vehicle entrances when the precise route matters. [Cebu and Davao mall sources](examples/mall-coordinate-sources.csv) · [NCR sample sources](examples/ncr-sample-sources.csv) · [OpenStreetMap attribution](https://www.openstreetmap.org/copyright)
+
 ### Major mall sample
 
-The app opens with **52 major Metro Manila malls**: 19 SM, 11 Ayala, 6 Robinsons, and 16 from other operators, including Rockwell, Filinvest, Shang Properties, Ortigas, Araneta and Megaworld. **Reset demo** restores this list. In **Data & validation**, **Download mall sample CSV** downloads the same canonical file used by the app: [examples/locations.csv](examples/locations.csv).
+The app opens with **52 major Metro Manila malls**: 19 SM, 11 Ayala, 6 Robinsons, and 16 from other operators, including Rockwell, Filinvest, Shang Properties, Ortigas, Araneta and Megaworld. **Reset demo** restores this list. In **Data & validation**, select **Metro Manila malls** to download the same canonical file used by the app: [examples/locations.csv](examples/locations.csv).
 
 This is a curated sample of full-size shopping malls and major destination malls, not an exhaustive census or a formal floor-area classification. Small commercial strips, retail podiums, SM Centers, standalone supermarkets and minor community centers are excluded. The geography is NCR, not the wider Manila catchment: malls in Cainta, Taytay, Antipolo, Bacoor, San Pedro and Marilao are excluded. Mall wings/extensions are represented once within their named complex (for example, Gateway 1/2 and SM North EDSA). Separately named malls such as Gateway, Ali Mall and Farmers Plaza retain separate records.
 

@@ -1,0 +1,46 @@
+location_id,name,group_label,osm_feature,coordinate_source,classification_source,philhealth_record
+CON01,One Rockwell,Rockwell,One Rockwell,https://www.openstreetmap.org/way/23033476,,
+CON02,The Grove by Rockwell,Rockwell,The Grove by Rockwell Tower A & B Lobby,https://www.openstreetmap.org/way/453652653,,
+CON03,The Florence,Megaworld,The Florence Tower,https://www.openstreetmap.org/way/835786208,,
+CON04,Eastwood LeGrand,Megaworld,LeGrand 1,https://www.openstreetmap.org/way/97206837,,
+CON05,The Lerato,Ayala Land,The Lerato,https://www.openstreetmap.org/way/81799754,,
+CON06,Avida Towers Centera,Ayala Land,Avida Towers Centera,https://www.openstreetmap.org/way/26474311,,
+CON07,The Rise Makati,Shang Properties,The Rise Makati,https://www.openstreetmap.org/way/291739372,,
+CON08,Jazz Residences,SMDC,SM Jazz Residences,https://www.openstreetmap.org/way/154410687,,
+CON09,Light Residences,SMDC,Light Residences,https://www.openstreetmap.org/way/60198082,,
+CON10,Grass Residences,SMDC,Grass Residences,https://www.openstreetmap.org/relation/14603946,,
+CON11,Rosewood Pointe,DMCI Homes,Rosewood Pointe,https://www.openstreetmap.org/relation/14367645,,
+CON12,Lumiere Residences,DMCI Homes,Lumiere Residences,https://www.openstreetmap.org/relation/17161050,,
+CON13,Prisma Residences,DMCI Homes,Prisma Residences,https://www.openstreetmap.org/way/1329828415,,
+CON14,The Sapphire Bloc,Robinsons Land,The Sapphire Bloc,https://www.openstreetmap.org/way/67328947,,
+CON15,The Capital Towers,Federal Land,The Capital Towers,https://www.openstreetmap.org/way/154981811,,
+CON16,The Levels,Filinvest,The Levels,https://www.openstreetmap.org/way/203862696,,
+GRO01,SM Hypermarket Mall of Asia,SM,SM Hypermarket,https://www.openstreetmap.org/node/862702909,,
+GRO02,SM Hypermarket North EDSA,SM,SM Hypermarket,https://www.openstreetmap.org/node/1435156971,,
+GRO03,SM Supermarket San Lazaro,SM,SM Supermarket,https://www.openstreetmap.org/node/4578647789,,
+GRO04,SM Supermarket City Manila,SM,SM Supermarket,https://www.openstreetmap.org/node/11739050926,,
+GRO05,Robinsons Supermarket Galleria,Robinsons,Robinsons Supermarket,https://www.openstreetmap.org/node/1437367255,,
+GRO06,The Marketplace Rockwell,Robinsons,The Marketplace,https://www.openstreetmap.org/node/3646959841,,
+GRO07,Puregold QI Central,Puregold,Puregold,https://www.openstreetmap.org/way/749653567,,
+GRO08,Puregold Shaw,Puregold,Puregold,https://www.openstreetmap.org/way/103094584,,
+GRO09,Puregold Commonwealth,Puregold,Puregold,https://www.openstreetmap.org/way/91598778,,
+GRO10,Landmark Supermarket Makati,Landmark,Landmark Supermarket,https://www.openstreetmap.org/node/8600248250,,
+GRO11,Unimart Greenhills,Unimart,Unimart,https://www.openstreetmap.org/node/4178281055,,
+GRO12,Unimart Capitol Commons,Unimart,Unimart,https://www.openstreetmap.org/way/361651571,,
+GRO13,Metro Supermarket Market! Market!,Metro Retail,Metro Supermarket,https://www.openstreetmap.org/node/3858265185,,
+GRO14,WalterMart Supermarket Makati,WalterMart,WalterMart,https://www.openstreetmap.org/node/8527154697,,
+HOS01,Caloocan City North Medical Center,Level 1,Caloocan City North Medical Center,https://www.openstreetmap.org/way/528989939,https://www.philhealth.gov.ph/partners/providers/facilities/accredited/HOSP_093026.pdf#page=20,511 CALOOCAN CITY NORTH MEDICAL CENTER
+HOS02,Gat Andres Bonifacio Medical Center,Level 1,Gat Andres Bonifacio Medical Center,https://www.openstreetmap.org/way/161306530,https://www.philhealth.gov.ph/partners/providers/facilities/accredited/HOSP_093026.pdf#page=20,527 GAT ANDRES BONIFACIO MEDICAL CENTER
+HOS03,Ospital ng Malabon,Level 1,Ospital ng Malabon,https://www.openstreetmap.org/way/574920880,https://www.philhealth.gov.ph/partners/providers/facilities/accredited/HOSP_093026.pdf#page=22,563 OSPITAL NG MALABON
+HOS04,Novaliches District Hospital,Level 1,Novaliches District Hospital,https://www.openstreetmap.org/relation/17896272,https://www.philhealth.gov.ph/partners/providers/facilities/accredited/HOSP_093026.pdf#page=25,637 NOVALICHES DISTRICT HOSPITAL
+HOS05,Ospital ng Parañaque District II,Level 1,Ospital ng Parañaque - District II,https://www.openstreetmap.org/way/580507735,https://www.philhealth.gov.ph/partners/providers/facilities/accredited/HOSP_093026.pdf#page=23,591 OSPITAL NG PARAÑAQUE DISTRICT II
+HOS06,Makati Life Medical Center,Level 2,Makati Life Medical Center,https://www.openstreetmap.org/way/1061369046,https://www.philhealth.gov.ph/partners/providers/facilities/accredited/HOSP_093026.pdf#page=22,559 MAKATI LIFE MEDICAL CENTER
+HOS07,Marikina Valley Medical Center,Level 2,Marikina Valley Medical Center,https://www.openstreetmap.org/relation/17734127,https://www.philhealth.gov.ph/partners/providers/facilities/accredited/HOSP_093026.pdf#page=22,572 MARIKINA VALLEY MEDICAL CENTER
+HOS08,Pasig Doctors Medical Center,Level 2,Pasig Doctors Medical Center,https://www.openstreetmap.org/way/781515671,https://www.philhealth.gov.ph/partners/providers/facilities/accredited/HOSP_093026.pdf#page=24,605 PASIG DOCTORS MEDICAL CENTER INC.
+HOS09,Navotas City Hospital,Level 2,Navotas City Hospital,https://www.openstreetmap.org/way/288588367,https://www.philhealth.gov.ph/partners/providers/facilities/accredited/HOSP_093026.pdf#page=23,586 NAVOTAS CITY HOSPITAL
+HOS10,Medical Center Muntinlupa,Level 2,Medical Center Muntinlupa,https://www.openstreetmap.org/way/158976838,https://www.philhealth.gov.ph/partners/providers/facilities/accredited/HOSP_093026.pdf#page=23,"583 MEDICAL CENTER MUNTINLUPA, INC."
+HOS11,Philippine General Hospital,Level 3,Philippine General Hospital,https://www.openstreetmap.org/way/90316401,https://www.philhealth.gov.ph/partners/providers/facilities/accredited/HOSP_093026.pdf#page=21,547 UP-PHILIPPINE GENERAL HOSPITAL
+HOS12,East Avenue Medical Center,Level 3,East Avenue Medical Center,https://www.openstreetmap.org/way/91187868,https://www.philhealth.gov.ph/partners/providers/facilities/accredited/HOSP_093026.pdf#page=25,628 EAST AVENUE MEDICAL CENTER
+HOS13,Makati Medical Center,Level 3,Makati Medical Center,https://www.openstreetmap.org/way/49333995,https://www.philhealth.gov.ph/partners/providers/facilities/accredited/HOSP_093026.pdf#page=22,560 MAKATI MEDICAL CENTER
+HOS14,Asian Hospital and Medical Center,Level 3,Asian Hospital and Medical Center,https://www.openstreetmap.org/way/23378990,https://www.philhealth.gov.ph/partners/providers/facilities/accredited/HOSP_093026.pdf#page=22,"582 ASIAN HOSPITAL, INC."
+HOS15,The Medical City Ortigas,Level 3,The Medical City,https://www.openstreetmap.org/way/1435976373,https://www.philhealth.gov.ph/partners/providers/facilities/accredited/HOSP_093026.pdf#page=24,611 THE MEDICAL CITY

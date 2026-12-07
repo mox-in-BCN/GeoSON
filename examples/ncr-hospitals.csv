@@ -1,0 +1,16 @@
+location_id,latitude,longitude,name,firm,hospital_level,classification_date
+HOS01,14.756156,121.050213,Caloocan City North Medical Center,Level 1,Level 1,2026-09-30
+HOS02,14.601103,120.964879,Gat Andres Bonifacio Medical Center,Level 1,Level 1,2026-09-30
+HOS03,14.657175,120.950583,Ospital ng Malabon,Level 1,Level 1,2026-09-30
+HOS04,14.700542,121.034384,Novaliches District Hospital,Level 1,Level 1,2026-09-30
+HOS05,14.488396,121.024601,Ospital ng Parañaque District II,Level 1,Level 1,2026-09-30
+HOS06,14.563048,121.017643,Makati Life Medical Center,Level 2,Level 2,2026-09-30
+HOS07,14.634940,121.103940,Marikina Valley Medical Center,Level 2,Level 2,2026-09-30
+HOS08,14.600862,121.092259,Pasig Doctors Medical Center,Level 2,Level 2,2026-09-30
+HOS09,14.660130,120.945864,Navotas City Hospital,Level 2,Level 2,2026-09-30
+HOS10,14.394962,121.045199,Medical Center Muntinlupa,Level 2,Level 2,2026-09-30
+HOS11,14.577771,120.985707,Philippine General Hospital,Level 3,Level 3,2026-09-30
+HOS12,14.641908,121.047931,East Avenue Medical Center,Level 3,Level 3,2026-09-30
+HOS13,14.559331,121.014797,Makati Medical Center,Level 3,Level 3,2026-09-30
+HOS14,14.413167,121.043564,Asian Hospital and Medical Center,Level 3,Level 3,2026-09-30
+HOS15,14.589976,121.069292,The Medical City Ortigas,Level 3,Level 3,2026-09-30

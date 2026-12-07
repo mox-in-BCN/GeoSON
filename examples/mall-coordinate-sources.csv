@@ -1,0 +1,24 @@
+location_id,study_area,city_or_district,name,firm,mapped_feature,openstreetmap_source
+CEB01,Metro Cebu,Cebu City,SM City Cebu,SM,SM City Cebu,https://www.openstreetmap.org/way/539905149
+CEB02,Metro Cebu,Cebu City,SM Seaside City Cebu,SM,SM Seaside City Cebu,https://www.openstreetmap.org/relation/7722019
+CEB03,Metro Cebu,Cebu City,Ayala Center Cebu,Ayala,Ayala Center Cebu,https://www.openstreetmap.org/way/1290804007
+CEB04,Metro Cebu,Cebu City,Ayala Malls Central Bloc,Ayala,Ayala Malls Central Bloc,https://www.openstreetmap.org/way/156416254
+CEB05,Metro Cebu,Cebu City,Robinsons Galleria Cebu,Robinsons,Robinsons Galleria Cebu,https://www.openstreetmap.org/way/375611654
+CEB06,Metro Cebu,Mandaue City,SM J Mall,SM,SM City JMall,https://www.openstreetmap.org/way/821829490
+CEB07,Metro Cebu,Mandaue City,Parkmall,Parkmall,Parkmall,https://www.openstreetmap.org/way/921890771
+CEB08,Metro Cebu,Consolacion,SM City Consolacion,SM,SM City Consolacion,https://www.openstreetmap.org/way/166194492
+CEB09,Metro Cebu,Cebu City,Gaisano Country Mall,Gaisano Country Mall,Gaisano Country Mall,https://www.openstreetmap.org/way/93839848
+CEB10,Metro Cebu,Lapu-Lapu City,Gaisano Grand Mall Mactan,Gaisano Grand,Gaisano Grand Mall Mactan,https://www.openstreetmap.org/way/47026589
+CEB11,Metro Cebu,Talisay City,Gaisano Grand Fiesta Mall,Gaisano Grand,Gaisano Grand Fiesta Mall,https://www.openstreetmap.org/way/131051173
+CEB12,Metro Cebu,Minglanilla,Gaisano Grand Mall Minglanilla,Gaisano Grand,Gaisano Grand Mall Minglanilla,https://www.openstreetmap.org/way/363832814
+CEB13,Metro Cebu,Liloan,Gaisano Grand Mall Liloan,Gaisano Grand,Gaisano Grand Mall Liloan,https://www.openstreetmap.org/way/538656445
+DVO01,Davao City,Talomo,SM City Davao,SM,SM City Davao,https://www.openstreetmap.org/way/28978622
+DVO02,Davao City,Lanang,SM Lanang,SM,SM Lanang Premier,https://www.openstreetmap.org/way/1200041101
+DVO03,Davao City,Bajada,Abreeza Mall,Ayala,Abreeza Ayala Mall Davao,https://www.openstreetmap.org/way/117593466
+DVO04,Davao City,Bajada,Gaisano Mall of Davao,GMall,Gaisano Mall of Davao,https://www.openstreetmap.org/way/31756544
+DVO05,Davao City,Buhangin,NCCC Mall Buhangin,NCCC,NCCC Mall Buhangin,https://www.openstreetmap.org/way/674358367
+DVO06,Davao City,Ma-a,NCCC Mall Ma-a,NCCC,NCCC Mall Ma-a,https://www.openstreetmap.org/way/28978650
+DVO07,Davao City,Buhangin,Gaisano Grand Citygate Mall,Gaisano Grand,Gaisano Grand Citygate,https://www.openstreetmap.org/way/674358366
+DVO08,Davao City,Toril,Gaisano Mall of Toril,GMall,Gaisano Mall of Toril,https://www.openstreetmap.org/way/845223151
+DVO09,Davao City,Toril,Gaisano Grand Mall Toril,Gaisano Grand,Gaisano Grand Toril,https://www.openstreetmap.org/way/791155939
+DVO10,Davao City,Tibungco,Gaisano Grand Mall Tibungco,Gaisano Grand,Gaisano Grand Tibungco,https://www.openstreetmap.org/way/1008879408
